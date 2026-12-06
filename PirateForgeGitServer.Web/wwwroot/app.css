@@ -196,6 +196,40 @@
   gap: 1rem;
 }
 
+.rubric-configuration {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--colorNeutralStroke1);
+}
+
+.rubric-criteria-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rubric-criterion-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(8rem, 0.4fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.rubric-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.rubric-list h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .rubric-criterion-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .data-grid-card {
   display: block;
   padding: 0;

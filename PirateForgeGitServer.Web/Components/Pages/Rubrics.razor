@@ -1,0 +1,52 @@
+@page "/rubrics"
+@attribute [Authorize(Roles = "Administrator,Instructor")]
+@attribute [ExcludeFromInteractiveRouting]
+@using PirateForgeGitServer.Contracts.Courses
+@using PirateForgeGitServer.Web.Assignments
+@inject AssignmentApiClient AssignmentApi
+
+<PageTitle>Grading Rubrics</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Grading Rubrics</h1>
+        <p>View reusable rubrics and the criteria used to grade assignments.</p>
+    </div>
+</div>
+
+@if (rubrics.Count == 0)
+{
+    <FluentMessageBar Intent="MessageBarIntent.Info">
+        No rubrics are available. Create one from an assignment's creation form.
+    </FluentMessageBar>
+}
+else
+{
+    <div class="rubric-list">
+        @foreach (var rubric in rubrics)
+        {
+            <FluentCard>
+                <h2>@rubric.Name</h2>
+                @if (!string.IsNullOrWhiteSpace(rubric.Description))
+                {
+                    <p>@rubric.Description</p>
+                }
+                <ul>
+                    @foreach (var criterion in rubric.Criteria)
+                    {
+                        <li>@criterion.Name — @criterion.Points points</li>
+                    }
+                </ul>
+            </FluentCard>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<RubricResponse> rubrics = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        rubrics = await AssignmentApi.ListRubricsAsync();
+    }
+}

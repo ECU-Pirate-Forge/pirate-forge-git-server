@@ -18,6 +18,12 @@ public sealed class AssignmentApiClient(
             "/api/repository-templates",
             cancellationToken);
 
+    public Task<IReadOnlyList<RubricResponse>> ListRubricsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<RubricResponse>>(
+            "/api/rubrics",
+            cancellationToken);
+
     public async Task<RepositoryTemplateResponse?> CreateTemplateAsync(
         CreateRepositoryRequest request,
         CancellationToken cancellationToken = default)

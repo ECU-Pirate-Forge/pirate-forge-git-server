@@ -50,6 +50,25 @@ public sealed class AssignmentTests
     }
 
     [Fact]
+    public void CreateCanAttachAnOptionalRubric()
+    {
+        var rubricId = Guid.NewGuid();
+
+        var assignment = Assignment.Create(
+            Guid.NewGuid(),
+            "project-rubric",
+            "Project Rubric",
+            string.Empty,
+            templateRepositoryId: null,
+            dueAt: null,
+            Guid.NewGuid(),
+            DateTimeOffset.UtcNow,
+            rubricId: rubricId);
+
+        Assert.Equal(rubricId, assignment.RubricId);
+    }
+
+    [Fact]
     public void CreateSetsDefaultTeamParametersForGroupAssignments()
     {
         var assignment = Assignment.Create(

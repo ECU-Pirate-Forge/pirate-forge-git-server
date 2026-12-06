@@ -343,6 +343,79 @@ app.MapPost(
             AssignmentApiClient assignmentApi,
             CancellationToken cancellationToken) =>
         {
+            Guid? rubricId = null;
+            CreateRubricRequest? newRubric = null;
+            if (form.RubricMode == "existing")
+            {
+                if (!Guid.TryParse(form.RubricId, out var selectedRubricId))
+                {
+                    return TypedResults.LocalRedirect(
+                        $"/courses/{courseId}?tab=assignments"
+                        + "&action=create-assignment&error=invalid-assignment");
+                }
+
+                rubricId = selectedRubricId;
+            }
+            else if (form.RubricMode == "new")
+            {
+                if (string.IsNullOrWhiteSpace(form.RubricName)
+                    || form.RubricCriterionNames.Count
+                        != form.RubricCriterionPoints.Count)
+                {
+                    return TypedResults.LocalRedirect(
+                        $"/courses/{courseId}?tab=assignments"
+                        + "&action=create-assignment&error=invalid-assignment");
+                }
+
+                var criteria = new List<CreateRubricCriterionRequest>();
+                for (var index = 0; index < form.RubricCriterionNames.Count; index++)
+                {
+                    var name = form.RubricCriterionNames[index];
+                    var pointsText = form.RubricCriterionPoints[index];
+                    if (string.IsNullOrWhiteSpace(name)
+                        && string.IsNullOrWhiteSpace(pointsText))
+                    {
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(name)
+                        || !decimal.TryParse(
+                            pointsText,
+                            NumberStyles.Number,
+                            CultureInfo.InvariantCulture,
+                            out var points)
+                        || points < 0)
+                    {
+                        return TypedResults.LocalRedirect(
+                            $"/courses/{courseId}?tab=assignments"
+                            + "&action=create-assignment&error=invalid-assignment");
+                    }
+
+                    criteria.Add(new CreateRubricCriterionRequest(name, points));
+                }
+
+                if (criteria.Count == 0)
+                {
+                    return TypedResults.LocalRedirect(
+                        $"/courses/{courseId}?tab=assignments"
+                        + "&action=create-assignment&error=invalid-assignment");
+                }
+
+                newRubric = new CreateRubricRequest(
+                    form.RubricName,
+                    string.IsNullOrWhiteSpace(form.RubricDescription)
+                        ? null
+                        : form.RubricDescription,
+                    criteria);
+            }
+            else if (!string.IsNullOrWhiteSpace(form.RubricMode)
+                && form.RubricMode != "none")
+            {
+                return TypedResults.LocalRedirect(
+                    $"/courses/{courseId}?tab=assignments"
+                    + "&action=create-assignment&error=invalid-assignment");
+            }
+
             if (!string.IsNullOrWhiteSpace(form.TemplateRepositoryId)
                 && !Guid.TryParse(
                     form.TemplateRepositoryId,
@@ -395,7 +468,9 @@ app.MapPost(
                     MinTeamSize: minTeamSize,
                     MaxTeamSize: maxTeamSize,
                     RequireTeamSelection: form.RequireTeamSelection,
-                    AllowTeamChanges: form.AllowTeamChanges),
+                    AllowTeamChanges: form.AllowTeamChanges,
+                    RubricId: rubricId,
+                    NewRubric: newRubric),
                 cancellationToken);
             return TypedResults.LocalRedirect(
                 result.Status switch

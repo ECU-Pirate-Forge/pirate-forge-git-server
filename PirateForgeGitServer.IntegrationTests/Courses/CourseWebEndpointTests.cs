@@ -305,6 +305,19 @@ public sealed class CourseWebEndpointTests
             await createAssignmentPage.Content.ReadAsStringAsync();
         Assert.Contains("name=\"Slug\"", createAssignmentHtml, StringComparison.Ordinal);
         Assert.Contains("Project Starter", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Grading rubric", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Use an existing rubric", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Create a new rubric", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Existing Rubric (2 criteria)", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Add criterion", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("href=\"/rubrics\"", createAssignmentHtml, StringComparison.Ordinal);
+
+        using var rubricPage = await client.GetAsync("/rubrics");
+        rubricPage.EnsureSuccessStatusCode();
+        var rubricHtml = await rubricPage.Content.ReadAsStringAsync();
+        Assert.Contains("Grading Rubrics", rubricHtml, StringComparison.Ordinal);
+        Assert.Contains("Existing Rubric", rubricHtml, StringComparison.Ordinal);
+        Assert.Contains("Code quality", rubricHtml, StringComparison.Ordinal);
 
         using var studentsPage = await client.GetAsync(
             "/courses/11111111-1111-1111-1111-111111111112?tab=students");
@@ -1047,6 +1060,19 @@ public sealed class CourseWebEndpointTests
                       "ownerUserId": "11111111-1111-1111-1111-111111111111",
                       "createdAt": "2026-08-05T00:00:00Z",
                       "purpose": "Template"
+                    }]
+                    """),
+                ("GET", "/api/rubrics") => (
+                    HttpStatusCode.OK,
+                    """
+                    [{
+                      "rubricId": "88888888-8888-8888-8888-888888888888",
+                      "name": "Existing Rubric",
+                      "description": "Reusable grading criteria",
+                      "criteria": [
+                        { "name": "Code quality", "points": 5 },
+                        { "name": "Tests", "points": 5 }
+                      ]
                     }]
                     """),
                 ("GET", "/api/courses/11111111-1111-1111-1111-111111111112/assignments/44444444-4444-4444-4444-444444444444/status") => (

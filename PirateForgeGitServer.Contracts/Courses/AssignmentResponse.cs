@@ -22,7 +22,8 @@ public sealed record AssignmentResponse(
     int? MinTeamSize = null,
     int? MaxTeamSize = null,
     bool RequireTeamSelection = true,
-    bool AllowTeamChanges = false);
+    bool AllowTeamChanges = false,
+    Guid? RubricId = null);
 
 public sealed record AssignmentTemplateResponse(
     Guid Id,
