@@ -139,6 +139,10 @@ have read access to assigned course details. Course lists and detail APIs return
 only courses visible to the current user, while administrators retain full
 access. A course cannot lose its final instructor.
 
+Students can retrieve their pending assignments across enrolled courses from
+`GET /api/assignments/pending`. See [API.md](docs/API.md) for the response
+contract and sorting behavior.
+
 ## Student rosters
 
 Course instructors and administrators can import up to 5,000 students from a

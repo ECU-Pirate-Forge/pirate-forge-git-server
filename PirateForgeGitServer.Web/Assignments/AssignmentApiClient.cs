@@ -53,6 +53,12 @@ public sealed class AssignmentApiClient(
             $"/api/courses/{courseId}/assignments",
             cancellationToken);
 
+    public Task<IReadOnlyList<PendingAssignmentResponse>> ListPendingAssignmentsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<PendingAssignmentResponse>>(
+            "/api/assignments/pending",
+            cancellationToken);
+
     public async Task<AssignmentStatusResponse?> GetStatusAsync(
         Guid courseId,
         Guid assignmentId,
