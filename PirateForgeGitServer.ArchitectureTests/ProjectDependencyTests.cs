@@ -28,7 +28,11 @@ public sealed class ProjectDependencyTests
         },
         {
             "PirateForgeGitServer.AppHost",
-            ["PirateForgeGitServer.ApiService", "PirateForgeGitServer.Web"]
+            [
+                "PirateForgeGitServer.ApiService",
+                "PirateForgeGitServer.Web",
+                "PirateForgeGitServer.Worker"
+            ]
         },
         {
             "PirateForgeGitServer.UnitTests",
@@ -149,7 +153,7 @@ public sealed class ProjectDependencyTests
 
         Assert.DoesNotContain("https+http://apiservice", webProgram, StringComparison.Ordinal);
         Assert.Equal(
-            5,
+            6,
             webProgram.Split("http://apiservice", StringSplitOptions.None).Length - 1);
     }
 
