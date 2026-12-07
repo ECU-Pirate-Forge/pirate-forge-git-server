@@ -26,7 +26,7 @@ IResourceBuilder<ProjectResource> migrationWorker = builder.AddProject<Projects.
     .WithEnvironment("PirateForge__Storage__RootPath", configuredStorageRoot)
     .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http");
 
-IResourceBuilder<ProjectResource> apiService = builder.AddProject<Projects.PirateForgeGitServer_ApiService>("apiservice")
+IResourceBuilder<ProjectResource> apiService = builder.AddProject<Projects.PirateForgeGitServer_ApiService>("apiservice", launchProfileName: "http")
     .WithEnvironment("PirateForge__Storage__RootPath", configuredStorageRoot)
     .WithEnvironment("PirateForge__Api_Port", apiPort)
     .WithEnvironment("PirateForge__Allowed_Hosts", allowedHosts)
@@ -36,7 +36,7 @@ IResourceBuilder<ProjectResource> apiService = builder.AddProject<Projects.Pirat
     .WithHttpHealthCheck("/health", endpointName: "http")
     .WaitFor(migrationWorker);
 
-IResourceBuilder<ProjectResource> webFrontend = builder.AddProject<Projects.PirateForgeGitServer_Web>("webfrontend")
+IResourceBuilder<ProjectResource> webFrontend = builder.AddProject<Projects.PirateForgeGitServer_Web>("webfrontend", launchProfileName: "http")
     .WithEnvironment("PirateForge__Web_Port", webPort)
     .WithExternalHttpEndpoints()
     .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http")
