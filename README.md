@@ -80,7 +80,7 @@ PirateForge__BootstrapAdmin__Password
 PirateForge__BootstrapAdmin__DisplayName
 ```
 
-The bootstrap is idempotent and doesn't contain a default password. The password must be 12 characters long and contain a special character and a number. After the
+The bootstrap is idempotent and doesn't contain a default password. The password must be 12 characters long, have a capital letter, contain a special character and a number. After the
 administrator signs in, accounts can be created, activated, reset, deactivated,
 and assigned one of the four system roles through the identity API.
 
@@ -88,7 +88,7 @@ These are the exact commands you must run in order to configure all three bootst
 
 ```text
 $env:PirateForge__BootstrapAdmin__Email="admin@example.com
-$env:PirateForge__BootstrapAdmin__Password="password1234!"
+$env:PirateForge__BootstrapAdmin__Password="Password1234!"
 $env:PirateForge__BootstrapAdmin__DisplayName="Admin"
 ```
 
