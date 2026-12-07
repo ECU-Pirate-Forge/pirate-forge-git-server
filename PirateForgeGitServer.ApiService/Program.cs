@@ -73,6 +73,7 @@ app.MapRepositoryEndpoints();
 app.MapGitSmartHttpEndpoints();
 app.MapCourseEndpoints();
 app.MapAssignmentEndpoints();
+app.MapGradebookEndpoints();
 app.MapRubricEndpoints();
 app.MapCourseAuditEndpoints();
 

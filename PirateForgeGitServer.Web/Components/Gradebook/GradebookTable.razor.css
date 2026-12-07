@@ -1,0 +1,101 @@
+.gradebook-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.gradebook-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: var(--colorNeutralForeground2);
+}
+
+.gradebook-filter select,
+.gradebook-filter input {
+    min-width: 14rem;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--colorNeutralStroke2);
+    border-radius: 4px;
+    background: var(--colorNeutralBackground1);
+    font: inherit;
+    font-weight: 400;
+}
+
+.gradebook-clear {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--colorBrandForeground1);
+    border-radius: 4px;
+    background: var(--colorNeutralBackground1);
+    color: var(--colorBrandForeground1);
+    cursor: pointer;
+    font: inherit;
+}
+
+.gradebook-scroll {
+    overflow-x: auto;
+}
+
+.gradebook-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.gradebook-table th,
+.gradebook-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--colorNeutralStroke1);
+    text-align: center;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.gradebook-table thead th {
+    background: var(--colorNeutralBackground3);
+    color: var(--colorBrandForeground2);
+}
+
+.gradebook-table tfoot th,
+.gradebook-table tfoot td {
+    background: var(--colorNeutralBackground2);
+    border-top: 2px solid var(--colorNeutralStroke2);
+}
+
+.gradebook-table .gradebook-student-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    text-align: left;
+    background: var(--colorNeutralBackground1);
+}
+
+.gradebook-table thead .gradebook-student-col,
+.gradebook-table tfoot .gradebook-student-col {
+    background: var(--colorNeutralBackground3);
+}
+
+.gradebook-assignment-title {
+    font-weight: 600;
+}
+
+.gradebook-cell.missing,
+.gradebook-cell.in-progress {
+    color: var(--colorNeutralForeground2);
+    font-style: italic;
+}
+
+.gradebook-cell.failed {
+    color: #a4262c;
+}
+
+.gradebook-overall {
+    background: var(--colorNeutralBackground2);
+}
+
+.gradebook-legend {
+    margin-top: 0.75rem;
+}

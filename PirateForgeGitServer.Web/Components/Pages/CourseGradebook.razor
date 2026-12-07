@@ -1,0 +1,97 @@
+@page "/courses/{CourseId:guid}/gradebook"
+@attribute [Authorize(Roles = "Administrator,Instructor")]
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [StreamRendering]
+@using PirateForgeGitServer.Contracts.Courses
+@using PirateForgeGitServer.Web.Gradebook
+@using PirateForgeGitServer.Web.Components.Gradebook
+@inject GradebookApiClient GradebookApi
+@inject ILogger<CourseGradebook> Logger
+
+<PageTitle>@(gradebook?.CourseCode ?? "Course") · Gradebook</PageTitle>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <FluentLink Href="/courses">Courses</FluentLink>
+    <span aria-hidden="true">/</span>
+    <FluentLink Href="@($"/courses/{CourseId}")">@(gradebook?.CourseCode ?? "Course")</FluentLink>
+    <span aria-hidden="true">/</span>
+    <span>Gradebook</span>
+</nav>
+
+@if (isLoading)
+{
+    <div class="page-header">
+        <div>
+            <h1>Gradebook</h1>
+            <p>Loading grades…</p>
+        </div>
+    </div>
+    <div class="gradebook-loading" role="status" aria-live="polite" data-testid="gradebook-loading">
+        <span class="gradebook-spinner" aria-hidden="true"></span>
+        Loading the gradebook for this course…
+    </div>
+}
+else if (loadError)
+{
+    <h1>Gradebook</h1>
+    <FluentMessageBar Intent="MessageBarIntent.Error">
+        The gradebook could not be loaded. Refresh the page to try again.
+    </FluentMessageBar>
+}
+else if (gradebook is null)
+{
+    <h1>Gradebook not available</h1>
+    <FluentMessageBar Intent="MessageBarIntent.Warning">
+        @(status == GradebookLoadStatus.Forbidden
+            ? "Only the course's instructors and administrators can view the gradebook."
+            : "The course does not exist or is not available to your account.")
+    </FluentMessageBar>
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <h1>@gradebook.CourseName gradebook</h1>
+            <p>@gradebook.CourseCode · @gradebook.Students.Count student(s) · @gradebook.Assignments.Count assignment(s)</p>
+        </div>
+    </div>
+    <GradebookTable Gradebook="@gradebook"
+                    InitialAssignmentId="@AssignmentId"
+                    InitialStudentId="@StudentId" />
+}
+
+@code {
+    [Parameter] public Guid CourseId { get; set; }
+
+    /// <summary>Optional pre-selected assignment filter, e.g. ?assignmentId=...</summary>
+    [SupplyParameterFromQuery] public Guid? AssignmentId { get; set; }
+
+    /// <summary>Optional pre-selected student filter, e.g. ?studentId=...</summary>
+    [SupplyParameterFromQuery] public Guid? StudentId { get; set; }
+
+    private bool isLoading = true;
+    private bool loadError;
+    private GradebookLoadStatus status;
+    private CourseGradebookResponse? gradebook;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // [StreamRendering] sends the loading state to the browser first,
+        // then streams the finished gradebook once this async call returns.
+        try
+        {
+            var result = await GradebookApi.GetGradebookAsync(CourseId);
+            status = result.Status;
+            gradebook = result.Gradebook;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Failed to load the gradebook for course {CourseId}.", CourseId);
+            loadError = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
