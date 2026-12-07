@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 *.swp
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+test-output.txt
+integration-output.txt
+publish-test/
