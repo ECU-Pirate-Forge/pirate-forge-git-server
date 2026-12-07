@@ -12,6 +12,7 @@ using PirateForgeGitServer.Web.Courses;
 using PirateForgeGitServer.Contracts.Courses;
 using PirateForgeGitServer.Contracts.Git;
 using PirateForgeGitServer.Web.Assignments;
+using PirateForgeGitServer.Web.Gradebook;
 using System.Text;
 using System.Globalization;
 using System.Threading.RateLimiting;
@@ -85,6 +86,8 @@ builder.Services.AddHttpClient<RepositoryApiClient>(client =>
 builder.Services.AddHttpClient<CourseApiClient>(client =>
     client.BaseAddress = new("http://apiservice"));
 builder.Services.AddHttpClient<AssignmentApiClient>(client =>
+    client.BaseAddress = new("http://apiservice"));
+builder.Services.AddHttpClient<GradebookApiClient>(client =>
     client.BaseAddress = new("http://apiservice"));
 
 
