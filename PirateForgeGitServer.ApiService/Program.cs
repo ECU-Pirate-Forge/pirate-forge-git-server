@@ -1,6 +1,7 @@
 using PirateForgeGitServer.ApiService.Identity;
 using PirateForgeGitServer.ApiService.Git;
 using PirateForgeGitServer.ApiService.Courses;
+using PirateForgeGitServer.ApiService.Tutorials;
 using PirateForgeGitServer.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -75,6 +76,7 @@ app.MapCourseEndpoints();
 app.MapAssignmentEndpoints();
 app.MapPendingAssignmentEndpoints();
 app.MapCalendarAssignmentEndpoints();
+app.MapTutorialEndpoints();
 app.MapGradebookEndpoints();
 app.MapRubricEndpoints();
 app.MapCourseAuditEndpoints();

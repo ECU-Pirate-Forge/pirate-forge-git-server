@@ -48,3 +48,26 @@ timezone.
   }
 ]
 ```
+
+## Tutorial guide
+
+`GET /api/tutorial` returns the structured Tutorial/Help guide for any
+authenticated user. The response includes a title and ordered sections with a
+summary and steps. The guide is served by the API and does not require a
+database migration.
+
+```json
+{
+  "title": "Pirate Forge Tutorial",
+  "sections": [
+    {
+      "title": "Getting started",
+      "summary": "Activate your account and sign in.",
+      "steps": [
+        "Open the activation link if your account requires activation.",
+        "Sign in with your email address and password."
+      ]
+    }
+  ]
+}
+```
