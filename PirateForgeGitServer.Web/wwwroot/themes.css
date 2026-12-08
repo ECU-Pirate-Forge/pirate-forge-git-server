@@ -55,8 +55,42 @@
   }
 }
 
+/* ---------- Light theme ---------- */
+
 html[data-theme="light"] {
   color-scheme: light;
+}
+
+/* Pin the brand colors to ECU purple so Fluent UI never falls back to its
+   built-in blue (primary buttons, links, the selected-page indicator). */
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] .ecu-theme-provider {
+  --colorBrandBackground: #592A8A !important;
+  --colorBrandBackgroundHover: #431d68 !important;
+  --colorBrandBackgroundPressed: #3a1859 !important;
+  --colorBrandBackgroundSelected: #431d68 !important;
+  --colorBrandBackground2: #f2ebf9 !important;
+  --colorBrandForeground1: #592A8A !important;
+  --colorBrandForeground2: #431d68 !important;
+  --colorBrandForegroundLink: #592A8A !important;
+  --colorBrandForegroundLinkHover: #431d68 !important;
+  --colorBrandForegroundLinkPressed: #3a1859 !important;
+  --colorBrandStroke1: #592A8A !important;
+  --colorCompoundBrandForeground1: #592A8A !important;
+  --colorCompoundBrandBackground: #592A8A !important;
+  --colorCompoundBrandStroke: #592A8A !important;
+  --colorNeutralForegroundOnBrand: #ffffff !important;
+}
+
+/* The layout's own styles can override the app header and menu colors, so
+   set them with higher specificity. */
+html[data-theme="light"] .ecu-header {
+  background: var(--ecu-purple);
+}
+
+html[data-theme="light"] .ecu-nav {
+  background: var(--ecu-purple-soft);
 }
 
 /* ---------- Dark theme ---------- */
@@ -183,6 +217,10 @@ html[data-theme="dark"] .ecu-footer {
 
 html[data-theme="dark"] .ecu-header {
   background: #2b1a40;
+}
+
+html[data-theme="dark"] .ecu-nav {
+  background: var(--ecu-purple-soft);
 }
 
 html[data-theme="dark"] .ecu-header fluent-button::part(control),
