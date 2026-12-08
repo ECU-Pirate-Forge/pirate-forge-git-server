@@ -153,7 +153,7 @@ public sealed class ProjectDependencyTests
 
         Assert.DoesNotContain("https+http://apiservice", webProgram, StringComparison.Ordinal);
         Assert.Equal(
-            6,
+            7,
             webProgram.Split("http://apiservice", StringSplitOptions.None).Length - 1);
     }
 
