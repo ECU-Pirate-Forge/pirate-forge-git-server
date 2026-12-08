@@ -90,6 +90,7 @@ builder.Services.AddHttpClient<AssignmentApiClient>(client =>
 builder.Services.AddHttpClient<GradebookApiClient>(client =>
     client.BaseAddress = new("http://apiservice"));
 
+builder.Services.AddScoped<AssignmentCalendarService>();
 
 var app = builder.Build();
 

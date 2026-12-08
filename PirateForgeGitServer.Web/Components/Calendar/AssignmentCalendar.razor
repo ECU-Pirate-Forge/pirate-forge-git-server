@@ -1,0 +1,170 @@
+@using System.Globalization
+@using PirateForgeGitServer.Contracts.Courses
+
+<section class="assignment-calendar" aria-labelledby="calendar-heading" data-testid="assignment-calendar">
+    <header class="calendar-header">
+        <h2 id="calendar-heading">@MonthHeading</h2>
+        <div class="calendar-navigation">
+            <FluentButton Type="ButtonType.Button"
+                          Appearance="ButtonAppearance.Outline"
+                          OnClick="ShowPreviousMonth">
+                Previous month
+            </FluentButton>
+            <FluentButton Type="ButtonType.Button"
+                          Appearance="ButtonAppearance.Outline"
+                          OnClick="ShowNextMonth">
+                Next month
+            </FluentButton>
+        </div>
+    </header>
+
+    <table class="calendar-table">
+        <caption class="calendar-screen-reader-only">Calendar for @MonthHeading</caption>
+        <thead>
+            <tr>
+                @foreach (var dayOfWeek in WeekDays)
+                {
+                    var fullDayName = CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(dayOfWeek);
+                    var abbreviatedDayName = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(dayOfWeek);
+                    <th scope="col" aria-label="@fullDayName">@abbreviatedDayName</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var week in CalendarWeeks)
+            {
+                <tr>
+                    @foreach (var dayNumber in week)
+                    {
+                        @if (dayNumber is int day)
+                        {
+                            var date = new DateOnly(DisplayedMonth.Year, DisplayedMonth.Month, day);
+                            var hasAssignments = AssignmentsByDate.TryGetValue(
+                                date,
+                                out var dateAssignments);
+                            <td class="@(hasAssignments ? "calendar-day-has-assignments" : null)">
+                                @if (hasAssignments && dateAssignments is not null)
+                                {
+                                    <button type="button"
+                                            class="calendar-date-button"
+                                            aria-label="@GetDateButtonLabel(date, dateAssignments.Count)"
+                                            aria-pressed="@(SelectedDate == date)"
+                                            @onclick="() => SelectDate(date)">
+                                        <time datetime="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@day</time>
+                                        <span class="calendar-assignment-count">@dateAssignments.Count</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <time datetime="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@day</time>
+                                }
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="calendar-empty"></td>
+                        }
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (SelectedDate is DateOnly selectedDate
+        && AssignmentsByDate.TryGetValue(selectedDate, out var selectedAssignments)
+        && selectedAssignments is not null)
+    {
+        <section class="calendar-assignment-details"
+                 aria-live="polite"
+                 aria-labelledby="calendar-assignment-heading">
+            <h3 id="calendar-assignment-heading">
+                Assignments due @selectedDate.ToString("D", CultureInfo.CurrentCulture)
+            </h3>
+            <ul>
+                @foreach (var assignment in selectedAssignments)
+                {
+                    <li>
+                        <strong>@assignment.Title</strong>
+                        <span>@assignment.CourseCode · @assignment.CourseName</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</section>
+
+@code {
+    private const int DaysPerWeek = 7;
+
+    private DateOnly DisplayedMonth { get; set; } =
+        new(DateTime.Today.Year, DateTime.Today.Month, day: 1);
+
+    private DateOnly? SelectedDate { get; set; }
+
+    private string MonthHeading =>
+        DisplayedMonth.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
+
+    /// <summary>
+    /// Gets assignments grouped by the date shown by each assignment's due date.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlyDictionary<DateOnly, IReadOnlyList<CalendarAssignmentResponse>>
+        AssignmentsByDate { get; set; }
+
+    private static IEnumerable<DayOfWeek> WeekDays =>
+        Enumerable.Range(0, DaysPerWeek).Select(index => (DayOfWeek)index);
+
+    private IEnumerable<IReadOnlyList<int?>> CalendarWeeks
+    {
+        get
+        {
+            var daysInMonth = DateTime.DaysInMonth(DisplayedMonth.Year, DisplayedMonth.Month);
+            var cells = new List<int?>();
+
+            for (var index = 0; index < (int)DisplayedMonth.DayOfWeek; index++)
+            {
+                cells.Add(null);
+            }
+
+            for (var day = 1; day <= daysInMonth; day++)
+            {
+                cells.Add(day);
+            }
+
+            while (cells.Count % DaysPerWeek != 0)
+            {
+                cells.Add(null);
+            }
+
+            return cells
+                .Chunk(DaysPerWeek)
+                .Select(week => (IReadOnlyList<int?>)week);
+        }
+    }
+
+    private void ShowPreviousMonth()
+    {
+        DisplayedMonth = DisplayedMonth.AddMonths(-1);
+        SelectedDate = null;
+    }
+
+    private void ShowNextMonth()
+    {
+        DisplayedMonth = DisplayedMonth.AddMonths(1);
+        SelectedDate = null;
+    }
+
+    private void SelectDate(DateOnly date)
+    {
+        SelectedDate = date;
+    }
+
+    private static string GetDateButtonLabel(DateOnly date, int assignmentCount)
+    {
+        var assignmentLabel = assignmentCount == 1
+            ? "assignment"
+            : "assignments";
+        return $"{date.ToString("D", CultureInfo.CurrentCulture)}: "
+            + $"{assignmentCount} {assignmentLabel} due";
+    }
+}

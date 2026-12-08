@@ -10,3 +10,9 @@ Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ###
+
+GET {{ApiService_HostAddress}}/api/assignments/calendar
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###

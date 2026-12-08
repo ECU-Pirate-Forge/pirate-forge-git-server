@@ -59,6 +59,17 @@ public sealed class AssignmentApiClient(
             "/api/assignments/pending",
             cancellationToken);
 
+    /// <summary>
+    /// Lists all dated assignments for the current student across enrolled courses.
+    /// </summary>
+    /// <param name="cancellationToken">A token used to cancel the request.</param>
+    /// <returns>Assignments with their displayed due date and course context.</returns>
+    public Task<IReadOnlyList<CalendarAssignmentResponse>> ListCalendarAssignmentsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<CalendarAssignmentResponse>>(
+            "/api/assignments/calendar",
+            cancellationToken);
+
     public async Task<AssignmentStatusResponse?> GetStatusAsync(
         Guid courseId,
         Guid assignmentId,

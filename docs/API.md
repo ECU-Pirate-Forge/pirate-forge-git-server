@@ -22,3 +22,29 @@ Each item contains the assignment identifier, title, and optional due date:
   }
 ]
 ```
+
+## Calendar assignments
+
+`GET /api/assignments/calendar` returns every assignment with a due date from
+courses in which the authenticated student is enrolled, the authenticated
+instructor is assigned as an instructor, or the authenticated administrator has
+any course membership. Completed assignments are included; assignments without
+a due date are excluded. Results are not paginated and sort by due date, course
+code, and assignment title. Only students, instructors, and administrators can
+access this endpoint.
+
+`dueDate` is the calendar date shown by the assignment's configured due date
+and time. The API does not convert it to the server's or client's local
+timezone.
+
+```json
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "title": "Project One",
+    "courseCode": "CS101",
+    "courseName": "Introduction to Computer Science",
+    "dueDate": "2026-12-20"
+  }
+]
+```
