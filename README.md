@@ -84,12 +84,31 @@ The bootstrap is idempotent and doesn't contain a default password. The password
 administrator signs in, accounts can be created, activated, reset, deactivated,
 and assigned one of the four system roles through the identity API.
 
-These are the exact commands you must run in order to configure all three bootstrap settings:
+Set all three variables in the same terminal session before starting the API.
+These variables apply only to that session.
 
-```text
-$env:PirateForge__BootstrapAdmin__Email="admin@example.com
+### Windows PowerShell
+
+```powershell
+$env:PirateForge__BootstrapAdmin__Email="admin@example.com"
 $env:PirateForge__BootstrapAdmin__Password="Password1234!"
 $env:PirateForge__BootstrapAdmin__DisplayName="Admin"
+```
+
+### Windows Command Prompt
+
+```bat
+set "PirateForge__BootstrapAdmin__Email=admin@example.com"
+set "PirateForge__BootstrapAdmin__Password=Password1234!"
+set "PirateForge__BootstrapAdmin__DisplayName=Admin"
+```
+
+### macOS and Linux
+
+```bash
+export PirateForge__BootstrapAdmin__Email="admin@example.com"
+export PirateForge__BootstrapAdmin__Password="Password1234!"
+export PirateForge__BootstrapAdmin__DisplayName="Admin"
 ```
 
 ## Git access
