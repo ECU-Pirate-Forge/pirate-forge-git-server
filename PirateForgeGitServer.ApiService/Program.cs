@@ -8,6 +8,8 @@ using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 
 
+builder.Configuration.AddEnvironmentVariables();
+
 var apiPort = builder.Configuration["pirateforge:api_port"] ?? "8080";
 var storagePath = builder.Configuration["pirateforge:storage_path"] ?? Path.GetFullPath(
     Path.Combine(builder.Environment.ContentRootPath, "..", ".pirateforge"));
@@ -23,6 +25,7 @@ builder.AddServiceDefaults();
 
 // Add services to the container.
 builder.Services.AddProblemDetails();
+
 builder.Services.AddInfrastructure(builder.Configuration, runDatabaseMigrations: false);
 builder.Services.AddRateLimiter(options =>
 {

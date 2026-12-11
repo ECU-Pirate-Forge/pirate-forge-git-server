@@ -34,6 +34,8 @@ public static class ServiceCollectionExtensions
             .Bind(configuration.GetSection(AssignmentGradingOptions.SectionName))
             .ValidateOnStart();
 
+        // PirateForge:BootstrapAdmin
+
         services.AddOptions<BootstrapAdminOptions>()
             .Bind(configuration.GetSection(BootstrapAdminOptions.SectionName))
             .Validate(
@@ -159,7 +161,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PersonalAccessTokenService>();
         services.AddSingleton(TimeProvider.System);
         services.AddHostedService<IdentityBootstrapService>();
-
+        
         services.AddHealthChecks()
             .AddCheck<StorageHealthCheck>("storage", tags: ["ready"])
             .AddCheck<SqliteHealthCheck>("sqlite", tags: ["ready"]);

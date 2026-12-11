@@ -1,3 +1,5 @@
+using System.Collections;
+using Aspire.Hosting.Dotnet;
 // using Aspire.Hosting.Docker;
 // using Aspire.Hosting.Docker.Resources.ServiceNodes;
 
@@ -10,36 +12,46 @@ IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(ar
 //     ? containerStorageRoot
 //     : storageRoot;
 
-string webPort = Environment.GetEnvironmentVariable("Parameters__web_port") ?? "8080";
-string apiPort = Environment.GetEnvironmentVariable("Parameters__api_port") ?? "8080";
-string configuredStorageRoot = Environment.GetEnvironmentVariable("Parameters__storage_root") ?? Path.GetFullPath(
+
+// string webPort = Environment.GetEnvironmentVariable("Parameters__web_port") ?? "8080";
+// string apiPort = Environment.GetEnvironmentVariable("Parameters__api_port") ?? "8080";
+// string configuredStorageRoot = Environment.GetEnvironmentVariable("Parameters__storage_root") ?? Path.GetFullPath(
+//     Path.Combine(builder.AppHostDirectory, "..", ".pirateforge"));
+// string allowedHosts = Environment.GetEnvironmentVariable("Parameters__allowed_hosts") ?? "*";
+// string bootstrapAdminEmail = Environment.GetEnvironmentVariable("Parameters__bootstrap_admin_email") ?? "";
+// string bootstrapAdminDisplayName = Environment.GetEnvironmentVariable("Parameters__bootstrap_admin_display_name") ?? "";
+// string bootstrapAdminPassword = Environment.GetEnvironmentVariable("Parameters__bootstrap_admin_password") ?? "";
+
+
+string webPort = builder.Configuration["PirateForge__web_port"] ?? "8080";
+string apiPort = builder.Configuration["PirateForge__api_port"] ?? "8080";
+string configuredStorageRoot = builder.Configuration["PirateForge__storage_root"] ?? Path.GetFullPath(
     Path.Combine(builder.AppHostDirectory, "..", ".pirateforge"));
-string allowedHosts = Environment.GetEnvironmentVariable("Parameters__allowed_hosts") ?? "*";
-string bootstrapAdminEmail = Environment.GetEnvironmentVariable("Parameters__bootstrap_admin_email") ?? "";
-string bootstrapAdminDisplayName = Environment.GetEnvironmentVariable("Parameters__bootstrap_admin_display_name") ?? "";
-string bootstrapAdminPassword = Environment.GetEnvironmentVariable("Parameters__bootstrap_admin_password") ?? "";
+string allowedHosts = builder.Configuration["PirateForge__allowed_hosts"] ?? "*";
+string bootstrapAdminEmail = builder.Configuration["PirateForge__BootstrapAdmin__Email"] ?? "";
+string bootstrapAdminDisplayName = builder.Configuration["PirateForge__BootstrapAdmin__DisplayName"] ?? "";
+string bootstrapAdminPassword = builder.Configuration["PirateForge__BootstrapAdmin__Password"] ?? "";
 
-
-IResourceBuilder<ProjectResource> migrationWorker = builder.AddProject<Projects.PirateForgeGitServer_Worker>("migrationworker")
+IResourceBuilder<DotnetProjectResource> migrationWorker = builder.AddDotnetProject("migrationworker", "../PirateForgeGitServer.Worker")
     .WithEnvironment("PirateForge__Bootstrap_Admin_Email", bootstrapAdminEmail)
     .WithEnvironment("PirateForge__Bootstrap_Admin_Display_Name", bootstrapAdminDisplayName)
-    .WithEnvironment("PirateForge__Storage__RootPath", configuredStorageRoot)
-    .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http");
+    .WithEnvironment("PirateForge__Storage__RootPath", configuredStorageRoot);
+    // .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http");
 
-IResourceBuilder<ProjectResource> apiService = builder.AddProject<Projects.PirateForgeGitServer_ApiService>("apiservice")
+IResourceBuilder<DotnetProjectResource> apiService = builder.AddDotnetProject("apiservice", "../PirateForgeGitServer.ApiService")
     .WithEnvironment("PirateForge__Storage__RootPath", configuredStorageRoot)
     .WithEnvironment("PirateForge__Api_Port", apiPort)
     .WithEnvironment("PirateForge__Allowed_Hosts", allowedHosts)
     .WithEnvironment("PirateForge__Bootstrap_Admin_Email", bootstrapAdminEmail)
     .WithEnvironment("PirateForge__Bootstrap_Admin_Display_Name", bootstrapAdminDisplayName)
-    .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http")
+    // .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http")
     .WithHttpHealthCheck("/health", endpointName: "http")
     .WaitFor(migrationWorker);
 
-IResourceBuilder<ProjectResource> webFrontend = builder.AddProject<Projects.PirateForgeGitServer_Web>("webfrontend")
+IResourceBuilder<DotnetProjectResource> webFrontend = builder.AddDotnetProject("webfrontend", "../PirateForgeGitServer.Web")
     .WithEnvironment("PirateForge__Web_Port", webPort)
     .WithExternalHttpEndpoints()
-    .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http")
+    // .WithEndpointsInEnvironment(endpoint => endpoint.UriScheme == "http")
     .WithHttpHealthCheck("/health", endpointName: "http")
     .WithReference(apiService)
     .WaitFor(apiService);
