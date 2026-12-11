@@ -1,7 +1,13 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using PirateForgeGitServer.ApiService;
+using PirateForgeGitServer.Infrastructure.Persistence;
+using PirateForgeGitServer.Infrastructure.Storage;
 
 namespace PirateForgeGitServer.IntegrationTests;
 
@@ -28,6 +34,32 @@ public sealed class ApiFactory : WebApplicationFactory<AssemblyMarker>
             "PirateForge:BootstrapAdmin:DisplayName",
             "Test Administrator");
         builder.UseEnvironment("Development");
+
+        // The API no longer runs database migrations (the Worker does that in
+        // the real app), so create the test database before any other
+        // startup work. Inserting at index 0 makes this hosted service start
+        // first, ahead of the identity bootstrap that needs the tables.
+        builder.ConfigureTestServices(services =>
+            services.Insert(
+                0,
+                ServiceDescriptor.Singleton<IHostedService, TestDatabaseInitializer>()));
+    }
+
+    private sealed class TestDatabaseInitializer(
+        StoragePaths storagePaths,
+        IServiceScopeFactory scopeFactory) : IHostedService
+    {
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            Directory.CreateDirectory(storagePaths.DatabaseDirectory);
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var context = scope.ServiceProvider
+                .GetRequiredService<PirateForgeDbContext>();
+            await context.Database.MigrateAsync(cancellationToken);
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) =>
+            Task.CompletedTask;
     }
 
     protected override void Dispose(bool disposing)

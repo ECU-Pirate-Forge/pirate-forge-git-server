@@ -149,8 +149,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CourseService>();
         services.AddScoped<CourseRosterService>();
         services.AddScoped<CourseAssignmentService>();
+        services.AddScoped<PendingAssignmentService>();
+        services.AddScoped<CalendarAssignmentService>();
+        services.AddScoped<RubricService>();
         services.AddScoped<AssignmentProvisioningService>();
         services.AddScoped<AssignmentStatusService>();
+        services.AddScoped<CourseGradebookService>();
         services.AddScoped<AssignmentTeamService>();
         services.AddScoped<CourseAuditService>();
         services.AddScoped<AssignmentArchiveService>();

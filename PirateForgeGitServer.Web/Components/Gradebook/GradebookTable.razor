@@ -1,0 +1,234 @@
+@using System.Globalization
+@using PirateForgeGitServer.Contracts.Courses
+@rendermode InteractiveServer
+
+<FluentCard Class="data-grid-card">
+    @if (Gradebook.Students.Count == 0)
+    {
+        <div class="empty-state" data-testid="gradebook-no-students">
+            No students are enrolled in this course yet. Import a roster from the course's Students tab.
+        </div>
+    }
+    else if (Gradebook.Assignments.Count == 0)
+    {
+        <div class="empty-state" data-testid="gradebook-no-assignments">
+            This course has no assignments yet, so there are no grades to show.
+        </div>
+    }
+    else
+    {
+        <div class="gradebook-filters" role="search" aria-label="Filter the gradebook">
+            <label class="gradebook-filter">
+                <span>Assignment</span>
+                <select @bind="selectedAssignmentId" data-testid="gradebook-assignment-filter">
+                    <option value="">All assignments</option>
+                    @foreach (var assignment in Gradebook.Assignments)
+                    {
+                        <option value="@assignment.AssignmentId">@assignment.Title</option>
+                    }
+                </select>
+            </label>
+            <label class="gradebook-filter">
+                <span>Student</span>
+                <select @bind="selectedStudentId" data-testid="gradebook-student-filter">
+                    <option value="">All students</option>
+                    @foreach (var student in Gradebook.Students)
+                    {
+                        <option value="@student.StudentUserId">@student.StudentDisplayName (@student.StudentEmail)</option>
+                    }
+                </select>
+            </label>
+            <label class="gradebook-filter">
+                <span>Search students</span>
+                <input type="search"
+                       placeholder="Name or email"
+                       @bind="searchText"
+                       @bind:event="oninput"
+                       data-testid="gradebook-search" />
+            </label>
+            @if (HasActiveFilter)
+            {
+                <button type="button"
+                        class="gradebook-clear"
+                        @onclick="ClearFilters"
+                        data-testid="gradebook-clear-filters">
+                    Clear filters
+                </button>
+            }
+            <span class="grid-count" aria-live="polite">
+                Showing @VisibleStudents.Count of @Gradebook.Students.Count student(s),
+                @VisibleAssignments.Count of @Gradebook.Assignments.Count assignment(s)
+            </span>
+        </div>
+
+        @if (VisibleStudents.Count == 0)
+        {
+            <div class="empty-state">No students match your filters.</div>
+        }
+        else
+        {
+            <div class="gradebook-scroll">
+                <table class="gradebook-table" data-testid="gradebook-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="gradebook-student-col">Student</th>
+                            @foreach (var (assignment, _) in VisibleAssignments)
+                            {
+                                <th scope="col" data-assignment-id="@assignment.AssignmentId">
+                                    <div class="gradebook-assignment-title">@assignment.Title</div>
+                                    <div class="grid-secondary-text">
+                                        Out of @assignment.MaxScore
+                                        @if (assignment.DueAt is { } dueAt)
+                                        {
+                                            <span> · Due @dueAt.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture)</span>
+                                        }
+                                    </div>
+                                </th>
+                            }
+                            <th scope="col">Overall</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in VisibleStudents)
+                        {
+                            <tr data-student-id="@student.StudentUserId">
+                                <th scope="row" class="gradebook-student-col">
+                                    <strong>@student.StudentDisplayName</strong>
+                                    <div class="grid-secondary-text">@student.StudentEmail</div>
+                                </th>
+                                @foreach (var (_, index) in VisibleAssignments)
+                                {
+                                    var grade = student.Grades[index];
+                                    <td class="@CellClass(grade)" data-status="@grade.Status">
+                                        @if (grade.Status == "Graded")
+                                        {
+                                            <strong>@grade.Score / @grade.MaxScore</strong>
+                                            <div class="grid-secondary-text">@FormatPercent(Percent(grade))</div>
+                                        }
+                                        else
+                                        {
+                                            <span>@FormatStatus(grade.Status)</span>
+                                        }
+                                    </td>
+                                }
+                                <td class="gradebook-overall">
+                                    @if (student.TotalMaxScore > 0)
+                                    {
+                                        <strong>@FormatPercent(student.OverallPercentage)</strong>
+                                        <div class="grid-secondary-text">@student.TotalScore / @student.TotalMaxScore pts</div>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" class="gradebook-student-col">Class average</th>
+                            @foreach (var (assignment, _) in VisibleAssignments)
+                            {
+                                <td>
+                                    <strong>@FormatPercent(assignment.AveragePercentage)</strong>
+                                    <div class="grid-secondary-text">@assignment.GradedCount graded</div>
+                                </td>
+                            }
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <p class="grid-secondary-text gradebook-legend">
+                Each grade is the student's most recent automatically graded submission.
+                "Overall" totals every graded assignment, even when one assignment is filtered.
+            </p>
+        }
+    }
+</FluentCard>
+
+@code {
+    [Parameter, EditorRequired]
+    public required CourseGradebookResponse Gradebook { get; set; }
+
+    [Parameter] public Guid? InitialAssignmentId { get; set; }
+
+    [Parameter] public Guid? InitialStudentId { get; set; }
+
+    private string selectedAssignmentId = string.Empty;
+    private string selectedStudentId = string.Empty;
+    private string searchText = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        if (InitialAssignmentId is { } assignmentId
+            && Gradebook.Assignments.Any(value => value.AssignmentId == assignmentId))
+        {
+            selectedAssignmentId = assignmentId.ToString();
+        }
+
+        if (InitialStudentId is { } studentId
+            && Gradebook.Students.Any(value => value.StudentUserId == studentId))
+        {
+            selectedStudentId = studentId.ToString();
+        }
+    }
+
+    private bool HasActiveFilter =>
+        selectedAssignmentId.Length > 0
+        || selectedStudentId.Length > 0
+        || !string.IsNullOrWhiteSpace(searchText);
+
+    // Assignment columns to show, paired with their index in each student's Grades list.
+    private IReadOnlyList<(GradebookAssignmentResponse Assignment, int Index)> VisibleAssignments =>
+        Gradebook.Assignments
+            .Select((assignment, index) => (assignment, index))
+            .Where(value => selectedAssignmentId.Length == 0
+                || value.assignment.AssignmentId.ToString() == selectedAssignmentId)
+            .ToList();
+
+    private IReadOnlyList<GradebookStudentResponse> VisibleStudents =>
+        Gradebook.Students
+            .Where(student => selectedStudentId.Length == 0
+                || student.StudentUserId.ToString() == selectedStudentId)
+            .Where(student => string.IsNullOrWhiteSpace(searchText)
+                || student.StudentDisplayName.Contains(searchText.Trim(), StringComparison.OrdinalIgnoreCase)
+                || student.StudentEmail.Contains(searchText.Trim(), StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    private void ClearFilters()
+    {
+        selectedAssignmentId = string.Empty;
+        selectedStudentId = string.Empty;
+        searchText = string.Empty;
+    }
+
+    private static decimal? Percent(GradebookGradeResponse grade) =>
+        grade.Score is { } score && grade.MaxScore > 0
+            ? Math.Round(score * 100m / grade.MaxScore, 1)
+            : (decimal?)null;
+
+    private static string FormatPercent(decimal? value) =>
+        value is { } percent
+            ? percent.ToString("0.#", CultureInfo.InvariantCulture) + "%"
+            : "—";
+
+    private static string FormatStatus(string status) =>
+        status switch
+        {
+            "InProgress" => "Grading…",
+            "Failed" => "Grading failed",
+            "NotSubmitted" => "No submission",
+            _ => status,
+        };
+
+    private static string CellClass(GradebookGradeResponse grade) =>
+        grade.Status switch
+        {
+            "Graded" => "gradebook-cell graded",
+            "InProgress" => "gradebook-cell in-progress",
+            "Failed" => "gradebook-cell failed",
+            _ => "gradebook-cell missing",
+        };
+}

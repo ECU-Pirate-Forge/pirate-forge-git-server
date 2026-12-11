@@ -14,6 +14,16 @@
             <span class="ecu-title">Git Server</span>
         </a>
         <FluentSpacer />
+        <ThemePicker />
+        <AuthorizeView>
+            <Authorized>
+                <FluentAnchorButton Href="/tutorial"
+                                    Appearance="ButtonAppearance.Primary"
+                                    Class="ecu-tutorial-link">
+                    Tutorial/Help
+                </FluentAnchorButton>
+            </Authorized>
+        </AuthorizeView>
         <AuthorizeView>
             <Authorized Context="authenticationState">
                 <span class="user-name">@authenticationState.User.Identity?.Name</span>

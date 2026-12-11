@@ -80,9 +80,17 @@ PirateForge__BootstrapAdmin__Password
 PirateForge__BootstrapAdmin__DisplayName
 ```
 
-The bootstrap is idempotent and doesn't contain a default password. After the
+The bootstrap is idempotent and doesn't contain a default password. The password must be 12 characters long, have a capital letter, contain a special character and a number. After the
 administrator signs in, accounts can be created, activated, reset, deactivated,
 and assigned one of the four system roles through the identity API.
+
+These are the exact commands you must run in order to configure all three bootstrap settings:
+
+```text
+$env:PirateForge__BootstrapAdmin__Email="admin@example.com
+$env:PirateForge__BootstrapAdmin__Password="Password1234!"
+$env:PirateForge__BootstrapAdmin__DisplayName="Admin"
+```
 
 ## Git access
 
@@ -130,6 +138,10 @@ accounts as course staff. Instructors can manage their assigned courses; TAs
 have read access to assigned course details. Course lists and detail APIs return
 only courses visible to the current user, while administrators retain full
 access. A course cannot lose its final instructor.
+
+Students can retrieve their pending assignments across enrolled courses from
+`GET /api/assignments/pending`. See [API.md](docs/API.md) for the response
+contract and sorting behavior.
 
 ## Student rosters
 

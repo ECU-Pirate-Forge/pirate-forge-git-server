@@ -1,0 +1,15 @@
+@* Theme selector shown in the header on every page. The markup is plain HTML
+   because most pages are static server-rendered pages; wwwroot/theme.js
+   handles the change event, applies the theme, and remembers the choice.
+   "Match device" (the default) follows the operating system settings. *@
+<div class="theme-picker">
+    <label class="theme-picker-label" for="theme-picker-select">Theme</label>
+    <select id="theme-picker-select"
+            class="theme-picker-select"
+            data-theme-picker="true">
+        <option value="system">Match device</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="high-contrast">High contrast</option>
+    </select>
+</div>

@@ -20,6 +20,16 @@ public sealed partial class Assignment
 
     public Guid? TemplateRepositoryId { get; private set; }
 
+    /// <summary>
+    /// Gets the optional rubric identifier for this assignment.
+    /// </summary>
+    public Guid? RubricId { get; private set; }
+
+    /// <summary>
+    /// Gets the optional grading rubric for this assignment.
+    /// </summary>
+    public Rubric? Rubric { get; private set; }
+
     public DateTimeOffset? DueAt { get; private set; }
 
     public bool AutoGradeEnabled { get; private set; } = true;
@@ -67,7 +77,8 @@ public sealed partial class Assignment
         int? minTeamSize = null,
         int? maxTeamSize = null,
         bool requireTeamSelection = true,
-        bool allowTeamChanges = false)
+        bool allowTeamChanges = false,
+        Guid? rubricId = null)
     {
         var normalizedSlug = slug.Trim().ToLowerInvariant();
         if (!AssignmentSlugPattern().IsMatch(normalizedSlug))
@@ -144,6 +155,7 @@ public sealed partial class Assignment
             Title = normalizedTitle,
             Description = normalizedDescription,
             TemplateRepositoryId = templateRepositoryId,
+            RubricId = rubricId,
             DueAt = dueAt,
             AutoGradeEnabled = autoGradeEnabled,
             MaxScore = maxScore,

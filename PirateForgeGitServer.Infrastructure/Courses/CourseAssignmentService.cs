@@ -60,6 +60,8 @@ public sealed class CourseAssignmentService(
         int? maxTeamSize = null,
         bool requireTeamSelection = true,
         bool allowTeamChanges = false,
+        Guid? rubricId = null,
+        Rubric? newRubric = null,
         CancellationToken cancellationToken = default)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(
@@ -82,6 +84,33 @@ public sealed class CourseAssignmentService(
                 CourseAssignmentAccess.Invalid,
                 null,
                 "An assignment description is required.");
+        }
+
+        if (rubricId.HasValue && newRubric is not null)
+        {
+            return new(
+                CourseAssignmentAccess.InvalidRubric,
+                null,
+                "Choose an existing rubric or create a new one, not both.");
+        }
+
+        if (rubricId.HasValue
+            && !await context.Rubrics.AnyAsync(
+                value => value.RubricId == rubricId.Value,
+                cancellationToken))
+        {
+            return new(
+                CourseAssignmentAccess.InvalidRubric,
+                null,
+                "The selected rubric is not available.");
+        }
+
+        if (newRubric is not null && newRubric.Criteria.Count == 0)
+        {
+            return new(
+                CourseAssignmentAccess.InvalidRubric,
+                null,
+                "A new rubric must include at least one criterion.");
         }
 
         GitRepository? template = null;
@@ -127,7 +156,8 @@ public sealed class CourseAssignmentService(
                 minTeamSize,
                 maxTeamSize,
                 requireTeamSelection,
-                allowTeamChanges);
+                allowTeamChanges,
+                rubricId ?? newRubric?.RubricId);
         }
         catch (ArgumentException exception)
         {
@@ -140,6 +170,11 @@ public sealed class CourseAssignmentService(
                 cancellationToken))
         {
             return new(CourseAssignmentAccess.Conflict, null, null);
+        }
+
+        if (newRubric is not null)
+        {
+            context.Rubrics.Add(newRubric);
         }
 
         context.Assignments.Add(assignment);
@@ -259,6 +294,7 @@ public enum CourseAssignmentAccess
     Forbidden,
     Invalid,
     InvalidTemplate,
+    InvalidRubric,
     Conflict,
 }
 

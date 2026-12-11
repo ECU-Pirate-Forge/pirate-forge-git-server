@@ -28,7 +28,7 @@
     @if (Error == "invalid-assignment")
     {
         <FluentMessageBar Intent="MessageBarIntent.Error">
-            The assignment could not be created. Check its slug, deadline, and starter template.
+            The assignment could not be created. Check its fields and selected rubric.
         </FluentMessageBar>
     }
     else if (Error == "provisioning")
@@ -82,7 +82,8 @@
             @if (activeAction == CreateAssignmentAction)
             {
                 <CreateAssignmentForm CourseId="@course.Id"
-                                      Templates="@templates" />
+                                      Templates="@templates"
+                                      Rubrics="@rubrics" />
             }
         }
         else if (activeTab == StudentsTab)
@@ -167,6 +168,7 @@ else
     private IReadOnlyList<AssignmentResponse> assignments = [];
     private IReadOnlyList<CourseAuditEventResponse> auditEvents = [];
     private IReadOnlyList<PirateForgeGitServer.Contracts.Git.RepositoryTemplateResponse> templates = [];
+    private IReadOnlyList<RubricResponse> rubrics = [];
     private bool canManage;
     private bool canViewStatus;
     private string activeTab = AssignmentsTab;
@@ -209,6 +211,7 @@ else
         assignments = [];
         auditEvents = [];
         templates = [];
+        rubrics = [];
 
         if (activeTab == AssignmentsTab)
         {
@@ -216,6 +219,7 @@ else
             if (activeAction == CreateAssignmentAction)
             {
                 templates = await AssignmentApi.ListTemplatesAsync();
+                rubrics = await AssignmentApi.ListRubricsAsync();
             }
         }
         else if (activeTab == StudentsTab)

@@ -18,6 +18,12 @@ public sealed class AssignmentApiClient(
             "/api/repository-templates",
             cancellationToken);
 
+    public Task<IReadOnlyList<RubricResponse>> ListRubricsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<RubricResponse>>(
+            "/api/rubrics",
+            cancellationToken);
+
     public async Task<RepositoryTemplateResponse?> CreateTemplateAsync(
         CreateRepositoryRequest request,
         CancellationToken cancellationToken = default)
@@ -45,6 +51,23 @@ public sealed class AssignmentApiClient(
         CancellationToken cancellationToken = default) =>
         GetAsync<IReadOnlyList<AssignmentResponse>>(
             $"/api/courses/{courseId}/assignments",
+            cancellationToken);
+
+    public Task<IReadOnlyList<PendingAssignmentResponse>> ListPendingAssignmentsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<PendingAssignmentResponse>>(
+            "/api/assignments/pending",
+            cancellationToken);
+
+    /// <summary>
+    /// Lists all dated assignments for the current student across enrolled courses.
+    /// </summary>
+    /// <param name="cancellationToken">A token used to cancel the request.</param>
+    /// <returns>Assignments with their displayed due date and course context.</returns>
+    public Task<IReadOnlyList<CalendarAssignmentResponse>> ListCalendarAssignmentsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<CalendarAssignmentResponse>>(
+            "/api/assignments/calendar",
             cancellationToken);
 
     public async Task<AssignmentStatusResponse?> GetStatusAsync(

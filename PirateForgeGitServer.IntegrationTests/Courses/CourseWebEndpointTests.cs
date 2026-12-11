@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,6 +17,59 @@ namespace PirateForgeGitServer.IntegrationTests.Courses;
 
 public sealed class CourseWebEndpointTests
 {
+    [Fact]
+    public async Task StudentHomeRendersPendingAssignmentsBelowBrowseRepositories()
+    {
+        using var factory = CreateFactory(
+            () => new StudentHomeApiHandler(includeAssignments: true));
+        using var client = CreateClient(factory);
+        await LoginAsync(client);
+
+        using var page = await client.GetAsync("/");
+
+        page.EnsureSuccessStatusCode();
+        var html = await page.Content.ReadAsStringAsync();
+        var browseButtonIndex = html.IndexOf(
+            "Browse repositories",
+            StringComparison.Ordinal);
+        var cardIndex = html.IndexOf("fluent-card", StringComparison.Ordinal);
+        var headingIndex = html.IndexOf("To-Do List", StringComparison.Ordinal);
+
+        Assert.True(browseButtonIndex >= 0);
+        Assert.True(cardIndex > browseButtonIndex);
+        Assert.True(headingIndex > cardIndex);
+        Assert.Contains("Project One", html, StringComparison.Ordinal);
+        Assert.Contains("Due Date:", html, StringComparison.Ordinal);
+        Assert.Contains(
+            DateTimeOffset.Parse(
+                    "2026-12-20T23:59:00+00:00",
+                    CultureInfo.InvariantCulture)
+                .ToString("g", CultureInfo.CurrentCulture),
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains("Quiz Two", html, StringComparison.Ordinal);
+        Assert.Contains("No due date", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task StudentHomeShowsEmptyPendingAssignmentMessage()
+    {
+        using var factory = CreateFactory(
+            () => new StudentHomeApiHandler(includeAssignments: false));
+        using var client = CreateClient(factory);
+        await LoginAsync(client);
+
+        using var page = await client.GetAsync("/");
+
+        page.EnsureSuccessStatusCode();
+        var html = await page.Content.ReadAsStringAsync();
+        Assert.Contains("To-Do List", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "You have no pending assignments.",
+            html,
+            StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task RepositoriesPageGroupsAssignmentsWithoutListingStudentRepositories()
     {
@@ -305,6 +359,19 @@ public sealed class CourseWebEndpointTests
             await createAssignmentPage.Content.ReadAsStringAsync();
         Assert.Contains("name=\"Slug\"", createAssignmentHtml, StringComparison.Ordinal);
         Assert.Contains("Project Starter", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Grading rubric", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Use an existing rubric", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Create a new rubric", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Existing Rubric (2 criteria)", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("Add criterion", createAssignmentHtml, StringComparison.Ordinal);
+        Assert.Contains("href=\"/rubrics\"", createAssignmentHtml, StringComparison.Ordinal);
+
+        using var rubricPage = await client.GetAsync("/rubrics");
+        rubricPage.EnsureSuccessStatusCode();
+        var rubricHtml = await rubricPage.Content.ReadAsStringAsync();
+        Assert.Contains("Grading Rubrics", rubricHtml, StringComparison.Ordinal);
+        Assert.Contains("Existing Rubric", rubricHtml, StringComparison.Ordinal);
+        Assert.Contains("Code quality", rubricHtml, StringComparison.Ordinal);
 
         using var studentsPage = await client.GetAsync(
             "/courses/11111111-1111-1111-1111-111111111112?tab=students");
@@ -728,6 +795,60 @@ public sealed class CourseWebEndpointTests
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
+    private sealed class StudentHomeApiHandler(bool includeAssignments)
+        : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            var json = (request.Method.Method, request.RequestUri?.AbsolutePath) switch
+            {
+                ("POST", "/api/auth/login") =>
+                    """
+                    {
+                      "tokenType": "Bearer",
+                      "accessToken": "access-token",
+                      "expiresIn": 3600,
+                      "refreshToken": "refresh-token"
+                    }
+                    """,
+                ("GET", "/api/auth/me") =>
+                    """
+                    {
+                      "id": "33333333-3333-3333-3333-333333333333",
+                      "email": "student@example.edu",
+                      "displayName": "Student",
+                      "roles": ["Student"]
+                    }
+                    """,
+                ("GET", "/api/assignments/pending") => includeAssignments
+                    ? """
+                      [{
+                        "id": "44444444-4444-4444-4444-444444444444",
+                        "title": "Project One",
+                        "dueAt": "2026-12-20T23:59:00+00:00"
+                      }, {
+                        "id": "55555555-5555-5555-5555-555555555555",
+                        "title": "Quiz Two",
+                        "dueAt": null
+                      }]
+                      """
+                    : "[]",
+                _ => throw new InvalidOperationException(
+                    $"Unexpected API request: {request.Method} {request.RequestUri}"),
+            };
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    json,
+                    Encoding.UTF8,
+                    "application/json"),
+            });
+        }
+    }
+
     private sealed class CourseWebApiHandler : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(
@@ -1047,6 +1168,19 @@ public sealed class CourseWebEndpointTests
                       "ownerUserId": "11111111-1111-1111-1111-111111111111",
                       "createdAt": "2026-08-05T00:00:00Z",
                       "purpose": "Template"
+                    }]
+                    """),
+                ("GET", "/api/rubrics") => (
+                    HttpStatusCode.OK,
+                    """
+                    [{
+                      "rubricId": "88888888-8888-8888-8888-888888888888",
+                      "name": "Existing Rubric",
+                      "description": "Reusable grading criteria",
+                      "criteria": [
+                        { "name": "Code quality", "points": 5 },
+                        { "name": "Tests", "points": 5 }
+                      ]
                     }]
                     """),
                 ("GET", "/api/courses/11111111-1111-1111-1111-111111111112/assignments/44444444-4444-4444-4444-444444444444/status") => (

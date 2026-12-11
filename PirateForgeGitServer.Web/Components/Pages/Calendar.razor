@@ -1,0 +1,62 @@
+@page "/calendar"
+@using PirateForgeGitServer.Web.Components.Calendar
+@using PirateForgeGitServer.Contracts.Courses
+@using PirateForgeGitServer.Web.Assignments
+@attribute [Authorize(Roles = "Student,Instructor,Administrator")]
+@inject AssignmentCalendarService CalendarService
+@inject ILogger<Calendar> Logger
+
+<PageTitle>Calendar</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Assignment calendar</h1>
+        <p>View the month at a glance and move between months.</p>
+    </div>
+</div>
+
+@if (isLoading)
+{
+    <p role="status" aria-live="polite">Loading assignments…</p>
+}
+else if (loadFailed)
+{
+    <FluentMessageBar Intent="MessageBarIntent.Error">
+        The assignment calendar could not be loaded. Refresh the page to try again.
+    </FluentMessageBar>
+}
+else
+{
+    <FluentCard>
+        <AssignmentCalendar AssignmentsByDate="@assignmentsByDate" />
+    </FluentCard>
+}
+
+@code {
+    private IReadOnlyDictionary<DateOnly, IReadOnlyList<CalendarAssignmentResponse>>
+        assignmentsByDate = new Dictionary<DateOnly, IReadOnlyList<CalendarAssignmentResponse>>();
+    private bool isLoading = true;
+    private bool loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            assignmentsByDate = await CalendarService.GetAssignmentsByDateAsync();
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Could not load calendar assignments for the current user.");
+            loadFailed = true;
+        }
+        catch (InvalidOperationException exception)
+        {
+            Logger.LogError(exception, "Could not load calendar assignments for the current user.");
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using PirateForgeGitServer.Contracts.Courses;
+using PirateForgeGitServer.Domain.Courses;
 using PirateForgeGitServer.Domain.Identity;
 using PirateForgeGitServer.Infrastructure.Courses;
 
@@ -50,6 +51,45 @@ internal static class AssignmentEndpoints
                 var userId = GetUserId(principal);
                 var isAdministrator =
                     principal.IsInRole(ApplicationRoles.Administrator);
+                Rubric? newRubric = null;
+                if (request.NewRubric is not null)
+                {
+                    if (request.NewRubric.Criteria is null
+                        || request.NewRubric.Criteria.Count == 0
+                        || request.NewRubric.Criteria.Any(value => value is null))
+                    {
+                        return TypedResults.ValidationProblem(
+                            new Dictionary<string, string[]>
+                            {
+                                ["Rubric.Criteria"] =
+                                [
+                                    "A new rubric must include at least one criterion.",
+                                ],
+                            });
+                    }
+
+                    try
+                    {
+                        newRubric = Rubric.Create(
+                            request.NewRubric.Name,
+                            request.NewRubric.Description);
+                        foreach (var criterion in request.NewRubric.Criteria)
+                        {
+                            newRubric.AddCriterion(
+                                criterion.Name,
+                                criterion.Points);
+                        }
+                    }
+                    catch (ArgumentException exception)
+                    {
+                        return TypedResults.ValidationProblem(
+                            new Dictionary<string, string[]>
+                            {
+                                ["Rubric"] = [exception.Message],
+                            });
+                    }
+                }
+
                 var result = await assignmentService.CreateAsync(
                     courseId,
                     request.Slug,
@@ -70,6 +110,8 @@ internal static class AssignmentEndpoints
                     request.MaxTeamSize,
                     request.RequireTeamSelection,
                     request.AllowTeamChanges,
+                    request.RubricId,
+                    newRubric,
                     cancellationToken);
                 AssignmentProvisioningResult? provisioning = null;
                 if (result.Access == CourseAssignmentAccess.Success)
@@ -101,6 +143,9 @@ internal static class AssignmentEndpoints
                     CourseAssignmentAccess.Forbidden => TypedResults.Forbid(),
                     CourseAssignmentAccess.NotFound => TypedResults.NotFound(),
                     CourseAssignmentAccess.InvalidTemplate =>
+                        TypedResults.UnprocessableEntity(
+                            new { Error = result.Error }),
+                    CourseAssignmentAccess.InvalidRubric =>
                         TypedResults.UnprocessableEntity(
                             new { Error = result.Error }),
                     CourseAssignmentAccess.Invalid =>
@@ -425,7 +470,8 @@ internal static class AssignmentEndpoints
             view.Assignment.MinTeamSize,
             view.Assignment.MaxTeamSize,
             view.Assignment.RequireTeamSelection,
-            view.Assignment.AllowTeamChanges);
+            view.Assignment.AllowTeamChanges,
+            view.Assignment.RubricId);
 
     private static AssignmentRepositoryResponse ToResponse(
         AssignmentRepositoryView view) =>
