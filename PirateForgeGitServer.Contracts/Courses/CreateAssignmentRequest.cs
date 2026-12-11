@@ -16,4 +16,6 @@ public sealed record CreateAssignmentRequest(
     int? MinTeamSize = null,
     int? MaxTeamSize = null,
     bool RequireTeamSelection = true,
-    bool AllowTeamChanges = false);
+    bool AllowTeamChanges = false,
+    Guid? RubricId = null,
+    CreateRubricRequest? NewRubric = null);

@@ -1,8 +1,14 @@
 ﻿@page "/"
+@attribute [ExcludeFromInteractiveRouting]
+@using PirateForgeGitServer.Contracts.Courses
+@using PirateForgeGitServer.Web.Assignments
+@inject AssignmentApiClient AssignmentApi
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ILogger<Home> Logger
 
 <PageTitle>Home</PageTitle>
 
-<h1>Pirate Forge</h1>
+<h1>Pirate Forge Git Server</h1>
 
 <p>Private Git hosting for courses, assignments, and student work.</p>
 
@@ -11,5 +17,65 @@
         <FluentAnchorButton Href="/repositories" Appearance="ButtonAppearance.Primary">
             Browse repositories
         </FluentAnchorButton>
+        <AuthorizeView Roles="Student">
+            <Authorized Context="studentContext">
+                <FluentCard>
+                    <h2>To-Do List</h2>
+                    @if (loadError is not null)
+                    {
+                        <FluentMessageBar Intent="MessageBarIntent.Error">
+                            @loadError
+                        </FluentMessageBar>
+                    }
+                    else if (pendingAssignments.Count == 0)
+                    {
+                        <p>You have no pending assignments.</p>
+                    }
+                    else
+                    {
+                        <ul>
+                            @foreach (var assignment in pendingAssignments)
+                            {
+                                <li>
+                                    <strong>@assignment.Title</strong>
+                                    <span>
+                                        Due Date: @(assignment.DueAt?.ToString("g")
+                                            ?? "No due date")
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </FluentCard>
+            </Authorized>
+        </AuthorizeView>
     </Authorized>
 </AuthorizeView>
+
+@code {
+    private IReadOnlyList<PendingAssignmentResponse> pendingAssignments = [];
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync())
+            .User;
+        if (!user.IsInRole("Student"))
+        {
+            return;
+        }
+
+        try
+        {
+            pendingAssignments = await AssignmentApi.ListPendingAssignmentsAsync();
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(
+                exception,
+                "Could not load pending assignments for the signed-in student.");
+            loadError =
+                "Pending assignments could not be loaded. Please try again later.";
+        }
+    }
+}

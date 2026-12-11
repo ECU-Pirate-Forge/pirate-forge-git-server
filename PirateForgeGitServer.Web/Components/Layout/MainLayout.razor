@@ -4,16 +4,26 @@
 <FluentProviders Class="ecu-theme-provider" />
 
 <FluentLayout Class="ecu-app-shell">
-    <FluentLayoutItem Area="LayoutArea.Header" Class="ecu-header">
+    <FluentLayoutItem Area="LayoutArea.Header" Class="ecu-header" Style="background-color: #491d74;">
         <FluentLayoutHamburger />
         <a class="ecu-brand" href="/" aria-label="Pirate Forge home">
-            <img src="/images/pirate-forge-mark.svg"
-                 alt=""
-                 width="42"
-                 height="42" />
-            <span class="ecu-title">Pirate Forge</span>
+            <img src="/images/PirateForgeGitServerLogo-WhiteCircle.jpg"
+                 alt="Pirate Forge Git Server Logo"
+                 width="auto"
+                 height="120" />
+            <span class="ecu-title">Git Server</span>
         </a>
         <FluentSpacer />
+        <ThemePicker />
+        <AuthorizeView>
+            <Authorized>
+                <FluentAnchorButton Href="/tutorial"
+                                    Appearance="ButtonAppearance.Primary"
+                                    Class="ecu-tutorial-link">
+                    Tutorial/Help
+                </FluentAnchorButton>
+            </Authorized>
+        </AuthorizeView>
         <AuthorizeView>
             <Authorized Context="authenticationState">
                 <span class="user-name">@authenticationState.User.Identity?.Name</span>

@@ -19,6 +19,18 @@ public sealed class CreateAssignmentForm
 
     public string DueAt { get; set; } = string.Empty;
 
+    public string? RubricMode { get; set; } = "none";
+
+    public string RubricId { get; set; } = string.Empty;
+
+    public string RubricName { get; set; } = string.Empty;
+
+    public string RubricDescription { get; set; } = string.Empty;
+
+    public List<string> RubricCriterionNames { get; set; } = [];
+
+    public List<string> RubricCriterionPoints { get; set; } = [];
+
     public bool IsGroupAssignment { get; set; }
 
     public string MinTeamSize { get; set; } = string.Empty;

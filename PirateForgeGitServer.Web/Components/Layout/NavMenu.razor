@@ -2,10 +2,14 @@
     <FluentNavItem Href="/" Match="NavLinkMatch.All">Home</FluentNavItem>
     <FluentNavItem Href="/repositories">Repositories</FluentNavItem>
     <FluentNavItem Href="/courses">Courses</FluentNavItem>
+    <AuthorizeView Roles="Student,Instructor,Administrator">
+        <FluentNavItem Href="/calendar">Calendar</FluentNavItem>
+    </AuthorizeView>
     <AuthorizeView>
         <FluentNavItem Href="/account/tokens">Access tokens</FluentNavItem>
     </AuthorizeView>
     <AuthorizeView Roles="Administrator,Instructor">
         <FluentNavItem Href="/templates">Templates</FluentNavItem>
+        <FluentNavItem Href="/rubrics">Rubrics</FluentNavItem>
     </AuthorizeView>
 </FluentNav>

@@ -5,6 +5,7 @@ using PirateForgeGitServer.Domain.Identity;
 using PirateForgeGitServer.Domain.Git;
 using PirateForgeGitServer.Domain.Courses;
 using PirateForgeGitServer.Infrastructure.Identity;
+using PirateForgeGitServer.Infrastructure.Persistence.Configurations;
 
 namespace PirateForgeGitServer.Infrastructure.Persistence;
 
@@ -38,11 +39,18 @@ public sealed class PirateForgeDbContext(DbContextOptions<PirateForgeDbContext> 
     public DbSet<AssignmentReviewQuestion> AssignmentReviewQuestions =>
         Set<AssignmentReviewQuestion>();
 
+    public DbSet<Rubric> Rubrics => Set<Rubric>();
+
+    public DbSet<RubricCriterion> RubricCriteria => Set<RubricCriterion>();
+
     public DbSet<CourseAuditEvent> CourseAuditEvents => Set<CourseAuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.ApplyConfiguration(new RubricConfiguration());
+        builder.ApplyConfiguration(new RubricCriterionConfiguration());
 
         builder.Entity<PersonalAccessToken>(token =>
         {
@@ -120,6 +128,10 @@ public sealed class PirateForgeDbContext(DbContextOptions<PirateForgeDbContext> 
             assignment.HasOne<GitRepository>()
                 .WithMany()
                 .HasForeignKey(value => value.TemplateRepositoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+            assignment.HasOne(value => value.Rubric)
+                .WithMany()
+                .HasForeignKey(value => value.RubricId)
                 .OnDelete(DeleteBehavior.Restrict);
             assignment.HasOne<PirateForgeUser>()
                 .WithMany()

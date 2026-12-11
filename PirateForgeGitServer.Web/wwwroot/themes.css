@@ -1,0 +1,449 @@
+/*
+ * Color themes: light (default), dark, and high-contrast.
+ *
+ * theme.js sets <html data-theme="light|dark|high-contrast">. The light theme
+ * is the existing look defined in app.css. The dark and high-contrast themes
+ * override the app's color variables, the Fluent UI design tokens, and the
+ * few places in app.css that use fixed colors. Fluent tokens use !important
+ * so they also win over tokens that Fluent's theme service writes at runtime
+ * (it can set them on the root or body element on interactive pages).
+ */
+
+/* ---------- Theme picker (header) ---------- */
+
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 1rem;
+}
+
+.theme-picker-label {
+  color: var(--ecu-white);
+  font-weight: 600;
+}
+
+.theme-picker-select {
+  min-height: 32px;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--ecu-gold);
+  border-radius: 4px;
+  background: var(--ecu-white);
+  color: #1d1725;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-picker-select:focus-visible {
+  outline: 3px solid var(--ecu-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .theme-picker-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .theme-picker {
+    margin-right: 0.5rem;
+  }
+}
+
+/* ---------- Light theme ---------- */
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Pin the brand colors to ECU purple so Fluent UI never falls back to its
+   built-in blue (primary buttons, links, the selected-page indicator). */
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] .ecu-theme-provider {
+  --colorBrandBackground: #592A8A !important;
+  --colorBrandBackgroundHover: #431d68 !important;
+  --colorBrandBackgroundPressed: #3a1859 !important;
+  --colorBrandBackgroundSelected: #431d68 !important;
+  --colorBrandBackground2: #f2ebf9 !important;
+  --colorBrandForeground1: #592A8A !important;
+  --colorBrandForeground2: #431d68 !important;
+  --colorBrandForegroundLink: #592A8A !important;
+  --colorBrandForegroundLinkHover: #431d68 !important;
+  --colorBrandForegroundLinkPressed: #3a1859 !important;
+  --colorBrandStroke1: #592A8A !important;
+  --colorCompoundBrandForeground1: #592A8A !important;
+  --colorCompoundBrandBackground: #592A8A !important;
+  --colorCompoundBrandStroke: #592A8A !important;
+  --colorNeutralForegroundOnBrand: #ffffff !important;
+}
+
+/* The layout's own styles can override the app header and menu colors, so
+   set them with higher specificity. */
+html[data-theme="light"] .ecu-header {
+  background: var(--ecu-purple);
+}
+
+html[data-theme="light"] .ecu-nav {
+  background: var(--ecu-purple-soft);
+}
+
+/* ---------- Dark theme ---------- */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* App accent colors, lightened to stay readable on dark backgrounds. */
+  --ecu-purple: #c7a8ef;
+  --ecu-purple-dark: #e2d2f7;
+  --ecu-purple-soft: #231c2e;
+  --ecu-gold: #ffc94d;
+  --ecu-gold-dark: #e0a92a;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] .ecu-theme-provider {
+  --colorNeutralBackground1: #1c1822 !important;
+  --colorNeutralBackground1Hover: #26212e !important;
+  --colorNeutralBackground1Pressed: #2e2838 !important;
+  --colorNeutralBackground1Selected: #2e2838 !important;
+  --colorNeutralBackground2: #221d2a !important;
+  --colorNeutralBackground2Hover: #2a2433 !important;
+  --colorNeutralBackground2Pressed: #322b3d !important;
+  --colorNeutralBackground3: #2a2433 !important;
+  --colorNeutralBackground3Hover: #322b3d !important;
+  --colorNeutralBackground4: #2f2939 !important;
+  --colorNeutralBackground5: #35303f !important;
+  --colorNeutralBackground6: #3a3445 !important;
+  --colorNeutralBackgroundInverted: #f3eefa !important;
+  --colorNeutralBackgroundDisabled: #2a2433 !important;
+  --colorNeutralCardBackground: #221d2a !important;
+  --colorNeutralCardBackgroundHover: #2a2433 !important;
+
+  --colorNeutralForeground1: #f3eefa !important;
+  --colorNeutralForeground1Hover: #ffffff !important;
+  --colorNeutralForeground1Pressed: #ffffff !important;
+  --colorNeutralForeground2: #cfc5dc !important;
+  --colorNeutralForeground2Hover: #f3eefa !important;
+  --colorNeutralForeground3: #b3a8c2 !important;
+  --colorNeutralForeground4: #9a8fa9 !important;
+  --colorNeutralForegroundDisabled: #7a7089 !important;
+  --colorNeutralForegroundInverted: #1c1822 !important;
+  --colorNeutralForegroundOnBrand: #ffffff !important;
+
+  --colorNeutralStroke1: #4a4257 !important;
+  --colorNeutralStroke1Hover: #5a5168 !important;
+  --colorNeutralStroke1Pressed: #645a73 !important;
+  --colorNeutralStroke2: #3a3445 !important;
+  --colorNeutralStroke3: #332d3d !important;
+  --colorNeutralStrokeAccessible: #a99fb8 !important;
+  --colorNeutralStrokeDisabled: #3a3445 !important;
+  --colorStrokeFocus2: #ffffff !important;
+
+  --colorBrandBackground: #7d4cb8 !important;
+  --colorBrandBackgroundHover: #8f5fca !important;
+  --colorBrandBackgroundPressed: #6b3da3 !important;
+  --colorBrandBackgroundSelected: #6b3da3 !important;
+  --colorBrandBackground2: #2e2340 !important;
+  --colorBrandForeground1: #c7a8ef !important;
+  --colorBrandForeground2: #e2d2f7 !important;
+  --colorBrandForegroundLink: #c7a8ef !important;
+  --colorBrandForegroundLinkHover: #e2d2f7 !important;
+  --colorBrandForegroundLinkPressed: #e2d2f7 !important;
+  --colorBrandStroke1: #c7a8ef !important;
+  --colorCompoundBrandForeground1: #c7a8ef !important;
+  --colorCompoundBrandBackground: #c7a8ef !important;
+  --colorCompoundBrandStroke: #c7a8ef !important;
+
+  --colorSubtleBackground: transparent !important;
+  --colorSubtleBackgroundHover: #2a2433 !important;
+  --colorSubtleBackgroundPressed: #322b3d !important;
+  --colorSubtleBackgroundSelected: #2e2838 !important;
+  --colorTransparentBackgroundHover: #2a2433 !important;
+
+  --colorPaletteRedBackground1: #3b1d20 !important;
+  --colorPaletteRedBorder1: #a8454c !important;
+  --colorPaletteRedForeground1: #ffa3a8 !important;
+  --colorPaletteGreenBackground1: #1c3320 !important;
+  --colorPaletteGreenBorder1: #4c8f57 !important;
+  --colorPaletteGreenForeground1: #9be0a6 !important;
+  --colorPaletteYellowBackground1: #3a3010 !important;
+  --colorPaletteYellowBorder1: #9a8226 !important;
+  --colorPaletteYellowForeground1: #f5d76e !important;
+  --colorPaletteDarkOrangeBackground1: #3b2414 !important;
+  --colorPaletteDarkOrangeBorder1: #a8642e !important;
+  --colorPaletteDarkOrangeForeground1: #ffb98a !important;
+  --colorStatusDangerBackground1: #3b1d20 !important;
+  --colorStatusDangerBorder1: #a8454c !important;
+  --colorStatusDangerForeground1: #ffa3a8 !important;
+  --colorStatusSuccessBackground1: #1c3320 !important;
+  --colorStatusSuccessBorder1: #4c8f57 !important;
+  --colorStatusSuccessForeground1: #9be0a6 !important;
+  --colorStatusWarningBackground1: #3a3010 !important;
+  --colorStatusWarningBorder1: #9a8226 !important;
+  --colorStatusWarningForeground1: #f5d76e !important;
+
+  /* Older (v4-style) token names still used by a few styles. */
+  --neutral-layer-1: #1c1822 !important;
+  --neutral-fill-input: #221d2a !important;
+  --neutral-fill-layer-rest: #1c1822 !important;
+  --neutral-fill-layer-hover: #26212e !important;
+  --neutral-foreground-rest: #f3eefa !important;
+  --neutral-foreground-hint: #b3a8c2 !important;
+  --neutral-stroke-rest: #4a4257 !important;
+  --accent-fill-rest: #7d4cb8 !important;
+  --accent-fill-hover: #8f5fca !important;
+  --accent-fill-active: #6b3da3 !important;
+  --accent-foreground-rest: #c7a8ef !important;
+  --accent-foreground-hover: #e2d2f7 !important;
+}
+
+html[data-theme="dark"] body {
+  background: #1c1822;
+  color: #f3eefa;
+}
+
+html[data-theme="dark"] .ecu-app-shell,
+html[data-theme="dark"] .ecu-content,
+html[data-theme="dark"] .ecu-footer {
+  background: #1c1822;
+}
+
+html[data-theme="dark"] .ecu-header {
+  background: #2b1a40;
+}
+
+html[data-theme="dark"] .ecu-nav {
+  background: var(--ecu-purple-soft);
+}
+
+html[data-theme="dark"] .ecu-header fluent-button::part(control),
+html[data-theme="dark"] .ecu-header .ecu-signout-button::part(control),
+html[data-theme="dark"] .ecu-header .ecu-signin-link::part(control) {
+  color: #2b1a40;
+}
+
+html[data-theme="dark"] .ecu-nav-menu fluent-nav-item::part(content):hover {
+  background: rgba(199, 168, 239, 0.15);
+}
+
+html[data-theme="dark"] .course-tab-action,
+html[data-theme="dark"] .course-tab-action:hover {
+  color: #1c1822;
+}
+
+html[data-theme="dark"] code {
+  color: #ff9ccf;
+}
+
+html[data-theme="dark"] .repository-file-content {
+  background: #221d2a;
+}
+
+html[data-theme="dark"] .gradebook-cell.failed {
+  color: #ffa3a8;
+}
+
+html[data-theme="dark"] #blazor-error-ui {
+  color: #1d1725;
+}
+
+html[data-theme="dark"] .theme-picker-select {
+  border-color: var(--ecu-gold);
+  background: #221d2a;
+  color: #f3eefa;
+}
+
+/* ---------- High-contrast theme ---------- */
+
+html[data-theme="high-contrast"] {
+  color-scheme: dark;
+
+  /* Black background, white text, yellow accents (links, buttons, borders),
+     cyan for hover and focus. */
+  --ecu-purple: #ffff00;
+  --ecu-purple-dark: #ffffff;
+  --ecu-purple-soft: #000000;
+  --ecu-gold: #ffff00;
+  --ecu-gold-dark: #ffff00;
+  --ecu-white: #ffffff;
+}
+
+html[data-theme="high-contrast"],
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] .ecu-theme-provider {
+  --colorNeutralBackground1: #000000 !important;
+  --colorNeutralBackground1Hover: #1f1f1f !important;
+  --colorNeutralBackground1Pressed: #333333 !important;
+  --colorNeutralBackground1Selected: #333333 !important;
+  --colorNeutralBackground2: #000000 !important;
+  --colorNeutralBackground2Hover: #1f1f1f !important;
+  --colorNeutralBackground2Pressed: #333333 !important;
+  --colorNeutralBackground3: #000000 !important;
+  --colorNeutralBackground3Hover: #1f1f1f !important;
+  --colorNeutralBackground4: #000000 !important;
+  --colorNeutralBackground5: #000000 !important;
+  --colorNeutralBackground6: #000000 !important;
+  --colorNeutralBackgroundInverted: #ffffff !important;
+  --colorNeutralBackgroundDisabled: #000000 !important;
+  --colorNeutralCardBackground: #000000 !important;
+  --colorNeutralCardBackgroundHover: #1f1f1f !important;
+
+  --colorNeutralForeground1: #ffffff !important;
+  --colorNeutralForeground1Hover: #ffffff !important;
+  --colorNeutralForeground1Pressed: #ffffff !important;
+  --colorNeutralForeground2: #ffffff !important;
+  --colorNeutralForeground2Hover: #ffffff !important;
+  --colorNeutralForeground3: #ffffff !important;
+  --colorNeutralForeground4: #ffffff !important;
+  --colorNeutralForegroundDisabled: #b3b3b3 !important;
+  --colorNeutralForegroundInverted: #000000 !important;
+  --colorNeutralForegroundOnBrand: #000000 !important;
+
+  --colorNeutralStroke1: #ffffff !important;
+  --colorNeutralStroke1Hover: #1aebff !important;
+  --colorNeutralStroke1Pressed: #1aebff !important;
+  --colorNeutralStroke2: #ffffff !important;
+  --colorNeutralStroke3: #ffffff !important;
+  --colorNeutralStrokeAccessible: #ffffff !important;
+  --colorNeutralStrokeDisabled: #b3b3b3 !important;
+  --colorStrokeFocus2: #1aebff !important;
+
+  --colorBrandBackground: #ffff00 !important;
+  --colorBrandBackgroundHover: #1aebff !important;
+  --colorBrandBackgroundPressed: #1aebff !important;
+  --colorBrandBackgroundSelected: #1aebff !important;
+  --colorBrandBackground2: #000000 !important;
+  --colorBrandForeground1: #ffff00 !important;
+  --colorBrandForeground2: #ffff00 !important;
+  --colorBrandForegroundLink: #ffff00 !important;
+  --colorBrandForegroundLinkHover: #1aebff !important;
+  --colorBrandForegroundLinkPressed: #1aebff !important;
+  --colorBrandStroke1: #ffff00 !important;
+  --colorCompoundBrandForeground1: #ffff00 !important;
+  --colorCompoundBrandBackground: #ffff00 !important;
+  --colorCompoundBrandStroke: #ffff00 !important;
+
+  --colorSubtleBackground: transparent !important;
+  --colorSubtleBackgroundHover: #1f1f1f !important;
+  --colorSubtleBackgroundPressed: #333333 !important;
+  --colorSubtleBackgroundSelected: #333333 !important;
+  --colorTransparentBackgroundHover: #1f1f1f !important;
+
+  --colorPaletteRedBackground1: #000000 !important;
+  --colorPaletteRedBorder1: #ff8a8a !important;
+  --colorPaletteRedForeground1: #ff8a8a !important;
+  --colorPaletteGreenBackground1: #000000 !important;
+  --colorPaletteGreenBorder1: #3ff23f !important;
+  --colorPaletteGreenForeground1: #3ff23f !important;
+  --colorPaletteYellowBackground1: #000000 !important;
+  --colorPaletteYellowBorder1: #ffff00 !important;
+  --colorPaletteYellowForeground1: #ffff00 !important;
+  --colorPaletteDarkOrangeBackground1: #000000 !important;
+  --colorPaletteDarkOrangeBorder1: #ffb366 !important;
+  --colorPaletteDarkOrangeForeground1: #ffb366 !important;
+  --colorStatusDangerBackground1: #000000 !important;
+  --colorStatusDangerBorder1: #ff8a8a !important;
+  --colorStatusDangerForeground1: #ff8a8a !important;
+  --colorStatusSuccessBackground1: #000000 !important;
+  --colorStatusSuccessBorder1: #3ff23f !important;
+  --colorStatusSuccessForeground1: #3ff23f !important;
+  --colorStatusWarningBackground1: #000000 !important;
+  --colorStatusWarningBorder1: #ffff00 !important;
+  --colorStatusWarningForeground1: #ffff00 !important;
+
+  --neutral-layer-1: #000000 !important;
+  --neutral-fill-input: #000000 !important;
+  --neutral-fill-layer-rest: #000000 !important;
+  --neutral-fill-layer-hover: #1f1f1f !important;
+  --neutral-foreground-rest: #ffffff !important;
+  --neutral-foreground-hint: #ffffff !important;
+  --neutral-stroke-rest: #ffffff !important;
+  --accent-fill-rest: #ffff00 !important;
+  --accent-fill-hover: #1aebff !important;
+  --accent-fill-active: #1aebff !important;
+  --accent-foreground-rest: #ffff00 !important;
+  --accent-foreground-hover: #1aebff !important;
+}
+
+html[data-theme="high-contrast"] body {
+  background: #000000;
+  color: #ffffff;
+}
+
+html[data-theme="high-contrast"] .ecu-app-shell,
+html[data-theme="high-contrast"] .ecu-content,
+html[data-theme="high-contrast"] .ecu-footer,
+html[data-theme="high-contrast"] .ecu-header,
+html[data-theme="high-contrast"] .ecu-nav {
+  background: #000000;
+}
+
+html[data-theme="high-contrast"] .ecu-nav {
+  border-right-color: #ffffff;
+}
+
+html[data-theme="high-contrast"] .ecu-header fluent-button::part(control),
+html[data-theme="high-contrast"] .ecu-header .ecu-signout-button::part(control),
+html[data-theme="high-contrast"] .ecu-header .ecu-signin-link::part(control) {
+  color: #000000;
+}
+
+html[data-theme="high-contrast"] .ecu-nav-menu fluent-nav-item::part(content):hover {
+  background: #1f1f1f;
+  outline: 2px solid #1aebff;
+}
+
+html[data-theme="high-contrast"] .course-tab:hover {
+  background: #1f1f1f;
+}
+
+html[data-theme="high-contrast"] .course-tab-action {
+  color: #000000;
+}
+
+html[data-theme="high-contrast"] .course-tab-action:hover {
+  border-color: #1aebff;
+  background: #1aebff;
+  color: #000000;
+}
+
+/* Underline plain links so they are identifiable without relying on color. */
+html[data-theme="high-contrast"] .content a:not(.course-tab):not(.course-tab-action) {
+  text-decoration: underline;
+}
+
+html[data-theme="high-contrast"] :focus-visible {
+  outline: 3px solid #1aebff !important;
+  outline-offset: 2px;
+}
+
+html[data-theme="high-contrast"] code {
+  color: #1aebff;
+}
+
+html[data-theme="high-contrast"] .repository-file-content {
+  background: #000000;
+}
+
+html[data-theme="high-contrast"] .gradebook-cell.failed {
+  color: #ff8a8a;
+}
+
+html[data-theme="high-contrast"] #blazor-error-ui {
+  border-top: 2px solid #ffffff;
+  background: #000000;
+  color: #ffffff;
+}
+
+html[data-theme="high-contrast"] .theme-picker-select {
+  border-color: #ffff00;
+  background: #000000;
+  color: #ffffff;
+}

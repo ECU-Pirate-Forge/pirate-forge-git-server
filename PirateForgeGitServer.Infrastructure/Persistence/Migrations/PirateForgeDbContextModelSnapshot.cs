@@ -199,6 +199,9 @@ namespace PirateForgeGitServer.Infrastructure.Persistence.Migrations
                     b.Property<string>("ReviewPrompt")
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("RubricId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -215,6 +218,8 @@ namespace PirateForgeGitServer.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("RubricId");
 
                     b.HasIndex("TemplateRepositoryId");
 
@@ -548,6 +553,54 @@ namespace PirateForgeGitServer.Infrastructure.Persistence.Migrations
                     b.ToTable("CourseMemberships", (string)null);
                 });
 
+            modelBuilder.Entity("PirateForgeGitServer.Domain.Courses.Rubric", b =>
+                {
+                    b.Property<Guid>("RubricId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("RubricId");
+
+                    b.ToTable("Rubrics", (string)null);
+                });
+
+            modelBuilder.Entity("PirateForgeGitServer.Domain.Courses.RubricCriterion", b =>
+                {
+                    b.Property<Guid>("RubricCriterionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Points")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RubricId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("RubricCriterionId");
+
+                    b.HasIndex("RubricId");
+
+                    b.ToTable("RubricCriteria", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RubricCriteria_Points_NonNegative", "[Points] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("PirateForgeGitServer.Domain.Git.GitRepository", b =>
                 {
                     b.Property<Guid>("Id")
@@ -770,10 +823,17 @@ namespace PirateForgeGitServer.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("PirateForgeGitServer.Domain.Courses.Rubric", "Rubric")
+                        .WithMany()
+                        .HasForeignKey("RubricId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("PirateForgeGitServer.Domain.Git.GitRepository", null)
                         .WithMany()
                         .HasForeignKey("TemplateRepositoryId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Rubric");
                 });
 
             modelBuilder.Entity("PirateForgeGitServer.Domain.Courses.AssignmentRepository", b =>
@@ -914,6 +974,17 @@ namespace PirateForgeGitServer.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PirateForgeGitServer.Domain.Courses.RubricCriterion", b =>
+                {
+                    b.HasOne("PirateForgeGitServer.Domain.Courses.Rubric", "Rubric")
+                        .WithMany("Criteria")
+                        .HasForeignKey("RubricId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Rubric");
+                });
+
             modelBuilder.Entity("PirateForgeGitServer.Domain.Git.GitRepository", b =>
                 {
                     b.HasOne("PirateForgeGitServer.Infrastructure.Identity.PirateForgeUser", null)
@@ -940,6 +1011,11 @@ namespace PirateForgeGitServer.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PirateForgeGitServer.Domain.Courses.Course", b =>
                 {
                     b.Navigation("Memberships");
+                });
+
+            modelBuilder.Entity("PirateForgeGitServer.Domain.Courses.Rubric", b =>
+                {
+                    b.Navigation("Criteria");
                 });
 #pragma warning restore 612, 618
         }

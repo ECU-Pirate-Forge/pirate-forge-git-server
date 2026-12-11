@@ -3,6 +3,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.IO.Compression;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PirateForgeGitServer.Domain.Courses;
+using PirateForgeGitServer.Infrastructure.Persistence;
 
 namespace PirateForgeGitServer.IntegrationTests.Courses;
 
@@ -489,6 +493,131 @@ public sealed class CourseEndpointTests(ApiFactory factory)
                 DueAt = (DateTimeOffset?)null,
             });
         Assert.Equal(HttpStatusCode.Forbidden, createResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task StudentCanListUnsubmittedAssignmentsInDueDateOrder()
+    {
+        using var client = factory.CreateClient();
+        var instructor = await CreateActivatedUserAsync(
+            client,
+            "Instructor",
+            "Pending Assignment Instructor");
+        var firstStudent = await CreateActivatedUserAsync(
+            client,
+            "Student",
+            "First Pending Student");
+        var secondStudent = await CreateActivatedUserAsync(
+            client,
+            "Student",
+            "Second Pending Student");
+        await AuthenticateAsync(client, instructor.Email, instructor.Password);
+        var courseId = await CreateCourseAsync(client);
+        using var importResponse = await client.PostAsJsonAsync(
+            $"/api/courses/{courseId}/roster/import",
+            new
+            {
+                Csv = $"email,displayName\n{firstStudent.Email},First Student\n{secondStudent.Email},Second Student",
+            });
+        importResponse.EnsureSuccessStatusCode();
+
+        var dueSoon = DateTimeOffset.UtcNow.AddDays(1);
+        var dueLater = DateTimeOffset.UtcNow.AddDays(3);
+
+        async Task<Guid> CreateAssignmentAsync(
+            string slug,
+            string title,
+            DateTimeOffset? dueAt)
+        {
+            using var response = await client.PostAsJsonAsync(
+                $"/api/courses/{courseId}/assignments",
+                new
+                {
+                    Slug = slug,
+                    Title = title,
+                    Description = "",
+                    TemplateRepositoryId = (Guid?)null,
+                    DueAt = dueAt,
+                });
+            response.EnsureSuccessStatusCode();
+            var assignment =
+                await response.Content.ReadFromJsonAsync<JsonElement>();
+            return assignment.GetProperty("id").GetGuid();
+        }
+
+        var dueLaterAssignmentId = await CreateAssignmentAsync(
+            "due-later",
+            "Due Later",
+            dueLater);
+        var dueSoonAssignmentId = await CreateAssignmentAsync(
+            "due-soon",
+            "Due Soon",
+            dueSoon);
+        var undatedAssignmentId = await CreateAssignmentAsync(
+            "undated",
+            "No Due Date",
+            null);
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var dbContextFactory = scope.ServiceProvider
+                .GetRequiredService<IDbContextFactory<PirateForgeDbContext>>();
+            await using var context =
+                await dbContextFactory.CreateDbContextAsync();
+            var repository = await context.AssignmentRepositories
+                .AsNoTracking()
+                .SingleAsync(value =>
+                    value.AssignmentId == dueSoonAssignmentId
+                    && value.StudentUserId == firstStudent.Id);
+            context.AssignmentSubmissionRuns.Add(
+                AssignmentSubmissionRun.Create(
+                    dueSoonAssignmentId,
+                    firstStudent.Id,
+                    repository.RepositoryId,
+                    DateTimeOffset.UtcNow));
+            await context.SaveChangesAsync();
+        }
+
+        await AuthenticateAsync(client, firstStudent.Email, firstStudent.Password);
+        using var firstResponse = await client.GetAsync(
+            "/api/assignments/pending");
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+        var firstAssignments =
+            await firstResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var firstItems = firstAssignments.EnumerateArray().ToArray();
+        Assert.Equal(2, firstItems.Length);
+        Assert.Equal(
+            dueLaterAssignmentId,
+            firstItems[0].GetProperty("id").GetGuid());
+        Assert.Equal(
+            "Due Later",
+            firstItems[0].GetProperty("title").GetString());
+        Assert.Equal(
+            dueLater,
+            firstItems[0].GetProperty("dueAt").GetDateTimeOffset());
+        Assert.Equal(
+            undatedAssignmentId,
+            firstItems[1].GetProperty("id").GetGuid());
+        Assert.True(firstItems[1].GetProperty("dueAt").ValueKind
+            == JsonValueKind.Null);
+
+        await AuthenticateAsync(client, secondStudent.Email, secondStudent.Password);
+        using var secondResponse = await client.GetAsync(
+            "/api/assignments/pending");
+        secondResponse.EnsureSuccessStatusCode();
+        var secondAssignments =
+            await secondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var secondItems = secondAssignments.EnumerateArray().ToArray();
+        Assert.Equal(3, secondItems.Length);
+        Assert.Equal(
+            dueSoonAssignmentId,
+            secondItems[0].GetProperty("id").GetGuid());
+        Assert.Equal(
+            dueLaterAssignmentId,
+            secondItems[1].GetProperty("id").GetGuid());
+        Assert.Equal(
+            undatedAssignmentId,
+            secondItems[2].GetProperty("id").GetGuid());
     }
 
     [Fact]

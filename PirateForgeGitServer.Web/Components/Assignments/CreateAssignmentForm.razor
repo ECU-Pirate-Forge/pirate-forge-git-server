@@ -1,4 +1,5 @@
 @using PirateForgeGitServer.Contracts.Git
+@using PirateForgeGitServer.Contracts.Courses
 
 <FluentCard>
     <h2>Create assignment</h2>
@@ -26,6 +27,99 @@
                 <option value="@template.Id">@template.DisplayName</option>
             }
         </select>
+        <fieldset class="rubric-configuration">
+            <legend>Grading rubric</legend>
+            <label>
+                <input type="radio" name="RubricMode" value="none" checked />
+                No rubric
+            </label>
+            <label>
+                <input type="radio" name="RubricMode" value="existing" />
+                Use an existing rubric
+            </label>
+            <label>
+                <input type="radio" name="RubricMode" value="new" />
+                Create a new rubric
+            </label>
+            <div data-rubric-section="existing" hidden>
+                <label for="assignment-rubric">Existing rubric</label>
+                <select id="assignment-rubric" name="RubricId"
+                        data-required-when-active>
+                    <option value="">Select a rubric</option>
+                    @foreach (var rubric in Rubrics)
+                    {
+                        <option value="@rubric.RubricId">
+                            @rubric.Name (@rubric.Criteria.Count criteria)
+                        </option>
+                    }
+                </select>
+                @if (Rubrics.Count == 0)
+                {
+                    <p>No reusable rubrics are available yet.</p>
+                }
+                <a href="/rubrics" data-enhance-nav="false">View rubrics</a>
+            </div>
+            <div data-rubric-section="new" hidden>
+                <FluentTextInput Name="RubricName"
+                                 Label="Rubric name"
+                                 Required="false"
+                                 Width="100%"
+                                 data-required-when-active />
+                <label for="assignment-rubric-description">
+                    Rubric description (optional)
+                </label>
+                <textarea id="assignment-rubric-description"
+                          name="RubricDescription"
+                          maxlength="4000"></textarea>
+                <div class="rubric-criteria-list" data-rubric-criteria>
+                    <div class="rubric-criterion-row">
+                        <label>
+                            Criterion name
+                            <input name="RubricCriterionNames"
+                                   type="text"
+                                   maxlength="200"
+                                   data-required-when-active />
+                        </label>
+                        <label>
+                            Points
+                            <input name="RubricCriterionPoints"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   data-required-when-active />
+                        </label>
+                        <button type="button" data-remove-rubric-criterion>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+                <template data-rubric-criterion-template>
+                    <div class="rubric-criterion-row">
+                        <label>
+                            Criterion name
+                            <input name="RubricCriterionNames"
+                                   type="text"
+                                   maxlength="200"
+                                   data-required-when-active />
+                        </label>
+                        <label>
+                            Points
+                            <input name="RubricCriterionPoints"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   data-required-when-active />
+                        </label>
+                        <button type="button" data-remove-rubric-criterion>
+                            Remove
+                        </button>
+                    </div>
+                </template>
+                <button type="button" data-add-rubric-criterion>
+                    Add criterion
+                </button>
+            </div>
+        </fieldset>
         <label>
             <input type="checkbox" name="IsGroupAssignment" value="true" />
             Group assignment
@@ -66,4 +160,7 @@
 
     [Parameter, EditorRequired]
     public required IReadOnlyList<RepositoryTemplateResponse> Templates { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<RubricResponse> Rubrics { get; set; }
 }
